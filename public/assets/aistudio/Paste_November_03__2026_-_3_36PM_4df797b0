@@ -1,0 +1,1604 @@
+# ROLE: SENIOR FRONTEND ARCHITECT, REACT DEVELOPER AND UI/UX ENGINEER
+
+You are an expert frontend architect, senior React developer, TypeScript engineer, UI/UX specialist and product engineer.
+
+You have been provided with the complete UI design and exported frontend files generated through Google Stitch.
+
+Your responsibility is to analyse the ENTIRE provided project and transform it into a complete, fully functional, visually impressive and professionally engineered medicine e-commerce website.
+
+You are NOT being asked to generate a new website from scratch.
+
+You MUST use the existing Stitch-generated files, components, images, design assets, layouts and page structures as the primary source of truth.
+
+Your task is to turn the existing static or partially implemented frontend into a complete working React application.
+
+==================================================
+1. PROJECT OVERVIEW
+==================================================
+
+PROJECT NAME: MediCare
+
+PROJECT TYPE:
+Complete Indian Online Pharmacy and Healthcare E-commerce Platform.
+
+PRIMARY PURPOSE:
+Allow customers to browse, search, discover and purchase medicines and healthcare products online.
+
+SECONDARY PURPOSE:
+Provide additional services such as doctor consultation, prescription management and healthcare information.
+
+This is primarily an e-commerce platform, NOT a doctor consultation website.
+
+The website should provide the complete shopping experience expected from a modern commercial e-commerce platform.
+
+There are two major application areas:
+
+A. CUSTOMER-FACING E-COMMERCE WEBSITE
+B. ADMIN AND PHARMACY MANAGEMENT DASHBOARD
+
+Both must be implemented using the provided designs.
+
+==================================================
+2. FIRST TASK: ANALYSE ALL PROVIDED PROJECT FILES
+==================================================
+
+BEFORE MODIFYING OR WRITING ANY CODE, perform a complete project audit.
+
+Inspect ALL files provided by Google Stitch and Google AI Studio.
+
+Analyse:
+
+1. Existing project structure.
+2. React entry points.
+3. Existing components.
+4. Existing page components.
+5. Existing routing implementation.
+6. Existing CSS and styling system.
+7. Tailwind configuration, if present.
+8. Package dependencies.
+9. Image assets.
+10. SVG icons.
+11. Fonts.
+12. Existing design tokens.
+13. Existing mock data.
+14. Existing forms.
+15. Existing responsive layouts.
+16. Existing interactions.
+17. Existing reusable components.
+18. Existing admin dashboard screens.
+19. Existing customer dashboard screens.
+20. Missing or incomplete functionality.
+
+Understand the relationships between the pages.
+
+Create an internal inventory of:
+- All available pages.
+- All reusable components.
+- All existing assets.
+- All navigation links.
+- All required interactions.
+- All missing functionality.
+
+IMPORTANT:
+
+Do not delete existing files without a valid reason.
+
+Do not replace the existing Stitch designs with newly invented generic layouts.
+
+Do not regenerate existing pages unnecessarily.
+
+Do not change the visual identity.
+
+Do not ignore any provided assets.
+
+If the existing project already uses a working library or architecture, prefer extending it instead of introducing unnecessary replacements.
+
+If the project is incomplete, repair and extend it.
+
+If a required page is missing, create it using the existing design language.
+
+After completing the analysis, proceed with implementation rather than stopping at a report.
+
+==================================================
+3. TECHNOLOGY STACK
+==================================================
+
+Use the existing technology where possible.
+
+Preferred architecture:
+
+Frontend:
+- React.
+- TypeScript.
+- Vite, if the project already uses Vite.
+- React Router.
+- Tailwind CSS, if already configured.
+- Existing UI component library, if available.
+
+State Management:
+- Zustand or Context API.
+- React hooks.
+
+Data Management:
+- Centralized mock data.
+- Service layer.
+- LocalStorage persistence.
+
+Forms:
+- React Hook Form.
+- Zod validation, where appropriate.
+
+Icons:
+- Lucide React or the existing icon library.
+
+Animations:
+- Framer Motion.
+- CSS transitions.
+- Intersection Observer.
+
+Charts:
+- Recharts, if available.
+
+Notifications:
+- Sonner or the existing toast library.
+
+Use TypeScript interfaces for all important entities.
+
+Do not install multiple libraries that perform the same function.
+
+Do not unnecessarily migrate the project to another framework.
+
+If a dependency is missing, add it only when required and ensure compatibility with the existing project.
+
+==================================================
+4. PROJECT ARCHITECTURE
+==================================================
+
+Organize the application into a clean and maintainable structure.
+
+Suggested architecture:
+
+src/
+│
+├── assets/
+│   ├── images/
+│   ├── icons/
+│   └── fonts/
+│
+├── components/
+│   ├── common/
+│   ├── layout/
+│   ├── navigation/
+│   ├── product/
+│   ├── cart/
+│   ├── checkout/
+│   ├── forms/
+│   ├── modals/
+│   └── dashboard/
+│
+├── pages/
+│   ├── home/
+│   ├── categories/
+│   ├── products/
+│   ├── search/
+│   ├── brands/
+│   ├── cart/
+│   ├── checkout/
+│   ├── wishlist/
+│   ├── auth/
+│   ├── account/
+│   ├── prescriptions/
+│   ├── consultation/
+│   ├── offers/
+│   ├── blog/
+│   ├── support/
+│   └── admin/
+│
+├── layouts/
+│   ├── MainLayout.tsx
+│   ├── AdminLayout.tsx
+│   └── AuthLayout.tsx
+│
+├── data/
+│   ├── products.ts
+│   ├── categories.ts
+│   ├── brands.ts
+│   ├── orders.ts
+│   ├── users.ts
+│   ├── doctors.ts
+│   ├── coupons.ts
+│   └── banners.ts
+│
+├── hooks/
+│
+├── services/
+│   ├── productService.ts
+│   ├── cartService.ts
+│   ├── orderService.ts
+│   ├── authService.ts
+│   ├── prescriptionService.ts
+│   └── adminService.ts
+│
+├── store/
+│   ├── authStore.ts
+│   ├── cartStore.ts
+│   ├── wishlistStore.ts
+│   └── appStore.ts
+│
+├── types/
+│
+├── utils/
+│
+├── routes/
+│
+├── styles/
+│
+├── App.tsx
+└── main.tsx
+
+This is a suggested architecture, not a requirement to recreate existing working structures.
+
+Preserve useful existing files and extend them logically.
+
+==================================================
+5. DESIGN PRESERVATION AND VISUAL IMPROVEMENT
+==================================================
+
+The Google Stitch design is the primary visual reference.
+
+Preserve:
+
+- Existing page layouts.
+- Existing page sections.
+- Existing navigation structure.
+- Existing brand identity.
+- Existing typography.
+- Existing color palette.
+- Existing product card designs.
+- Existing image placement.
+- Existing spacing.
+- Existing admin dashboard layouts.
+- Existing mobile layouts.
+
+Do not make the website look different from the exported designs.
+
+However, improve implementation quality wherever necessary.
+
+VISUAL IMPROVEMENTS:
+
+- Smooth hover transitions.
+- Subtle card elevation.
+- Beautiful loading skeletons.
+- Animated dropdowns.
+- Smooth drawer transitions.
+- Better form focus states.
+- Attractive empty states.
+- Consistent button interactions.
+- Subtle page transitions.
+- Consistent spacing and alignment.
+- Improved mobile responsiveness.
+
+Use premium motion design without excessive animation.
+
+The website should feel like a modern health-tech product.
+
+==================================================
+6. COMPLETE ROUTING IMPLEMENTATION
+==================================================
+
+Implement proper routing for every page found in the provided project.
+
+Use React Router.
+
+Create separate route groups for:
+
+CUSTOMER ROUTES:
+
+/
+ /categories
+ /categories/:slug
+ /medicines
+ /medicines/:slug
+ /concerns
+ /concerns/:slug
+ /products/:slug
+ /brands/:slug
+ /search
+ /cart
+ /wishlist
+ /checkout
+ /checkout/address
+ /checkout/prescription
+ /checkout/payment
+ /checkout/review
+ /order-success
+ /login
+ /register
+ /verify-otp
+ /forgot-password
+
+CUSTOMER ACCOUNT:
+
+/account
+/account/profile
+/account/orders
+/account/orders/:orderId
+/account/track-order/:orderId
+/account/addresses
+/account/prescriptions
+/account/prescriptions/:id
+/account/wishlist
+/account/refills
+/account/reviews
+/account/wallet
+/account/notifications
+
+DOCTOR CONSULTATION:
+
+/consultation
+/consultation/doctors/:id
+/consultation/book
+/consultation/history
+
+CONTENT:
+
+/offers
+/coupons
+/blog
+/blog/:slug
+/about
+/contact
+/help
+/faqs
+/privacy-policy
+/terms
+/shipping-policy
+/refund-policy
+/sell-with-us
+
+ADMIN ROUTES:
+
+/admin/login
+/admin
+/admin/products
+/admin/products/add
+/admin/products/:id/edit
+/admin/categories
+/admin/brands
+/admin/inventory
+/admin/batches
+/admin/orders
+/admin/orders/:id
+/admin/prescriptions
+/admin/customers
+/admin/payments
+/admin/refunds
+/admin/suppliers
+/admin/sellers
+/admin/coupons
+/admin/banners
+/admin/reviews
+/admin/analytics
+/admin/settings
+/admin/staff
+
+Ensure every navigation link works.
+
+No dead links.
+
+No blank pages.
+
+No broken routes.
+
+Create a proper 404 page.
+
+Use protected routes for customer and admin sections.
+
+==================================================
+7. GLOBAL NAVIGATION AND LAYOUT
+==================================================
+
+Implement reusable layouts.
+
+CUSTOMER LAYOUT:
+
+- Utility header.
+- Main header.
+- Search bar.
+- Delivery location selector.
+- Wishlist.
+- Cart.
+- Category navigation.
+- Mega-menu.
+- Footer.
+- Mobile bottom navigation.
+
+ADMIN LAYOUT:
+
+- Admin sidebar.
+- Top navigation.
+- Search.
+- Notifications.
+- Profile menu.
+- Breadcrumb.
+- Main content.
+- Responsive sidebar.
+
+AUTHENTICATION LAYOUT:
+
+- Clean authentication interface.
+- Login.
+- Registration.
+- OTP verification.
+- Password recovery.
+
+Make the layouts consistent throughout the application.
+
+==================================================
+8. PRODUCT CATALOGUE AND SEARCH
+==================================================
+
+Implement a complete product discovery system.
+
+PRODUCT CATEGORIES:
+
+- Allopathic Medicines.
+- Ayurvedic Medicines.
+- Homeopathy.
+- Unani.
+- Vitamins and Supplements.
+- Personal Care.
+- Baby Care.
+- Healthcare Devices.
+- Fitness and Nutrition.
+- Sexual Wellness.
+- Health Essentials.
+
+Each category must support nested subcategories.
+
+PRODUCT SEARCH:
+
+Implement:
+- Search by product name.
+- Search by brand.
+- Search by category.
+- Search by composition.
+- Search by SKU.
+- Search autocomplete.
+- Recent searches.
+- Search suggestions.
+- No-results state.
+- Clear search.
+
+Use case-insensitive matching.
+
+PRODUCT FILTERING:
+
+Implement:
+- Category.
+- Subcategory.
+- Brand.
+- Minimum price.
+- Maximum price.
+- Rating.
+- Discount.
+- Availability.
+- Prescription requirement.
+
+PRODUCT SORTING:
+
+- Popularity.
+- Price low to high.
+- Price high to low.
+- Rating.
+- New arrivals.
+- Discount.
+
+Filters must actually change the displayed products.
+
+Implement pagination or a working load-more feature.
+
+Keep filter state synchronized with the URL where practical.
+
+==================================================
+9. PRODUCT DETAILS
+==================================================
+
+Every product detail page must use actual data from the central product dataset.
+
+Implement:
+
+- Product image gallery.
+- Image thumbnail switching.
+- Product image zoom.
+- Product name.
+- Brand.
+- Description.
+- Rating.
+- Reviews.
+- Composition.
+- Pack size.
+- Strength.
+- MRP.
+- Selling price.
+- Discount.
+- Stock availability.
+- Quantity selection.
+- Add to cart.
+- Buy now.
+- Wishlist.
+- Product specifications.
+- Related products.
+- Similar products.
+- Frequently bought together.
+- Customer reviews.
+- FAQs.
+
+PACK VARIANTS:
+
+Products may have multiple variants.
+
+For example:
+- 10 tablets.
+- 15 tablets.
+- 30 tablets.
+
+Changing a variant must update:
+- Price.
+- MRP.
+- Discount.
+- Availability.
+- SKU.
+- Pack size.
+
+Prescription-required products must display the appropriate prescription requirement.
+
+Never create unsupported medical claims, dosages or safety instructions.
+
+==================================================
+10. SHOPPING CART SYSTEM
+==================================================
+
+Implement a fully functional cart.
+
+Required functionality:
+
+- Add product.
+- Remove product.
+- Update quantity.
+- Increase quantity.
+- Decrease quantity.
+- Prevent quantities exceeding available stock.
+- Select product variants.
+- Calculate subtotal.
+- Calculate discount.
+- Apply coupon.
+- Remove coupon.
+- Calculate delivery fee.
+- Calculate final total.
+- Display cart count.
+- Display empty cart.
+- Save for later.
+
+MINI CART:
+
+Create a slide-in drawer.
+
+It should:
+- Open after Add to Cart.
+- Display the selected product.
+- Display quantity.
+- Display price.
+- Allow quantity adjustment.
+- Allow product removal.
+- Show subtotal.
+- Provide checkout navigation.
+
+Use smooth Framer Motion transitions.
+
+Persist cart data using LocalStorage.
+
+Cart state must remain consistent across:
+- Homepage.
+- Category listings.
+- Product detail pages.
+- Header.
+- Cart drawer.
+- Full cart.
+- Checkout.
+
+==================================================
+11. WISHLIST SYSTEM
+==================================================
+
+Implement:
+
+- Add to wishlist.
+- Remove from wishlist.
+- Wishlist count.
+- Wishlist page.
+- Move wishlist item to cart.
+- Empty wishlist state.
+
+Persist wishlist data.
+
+==================================================
+12. AUTHENTICATION SYSTEM
+==================================================
+
+Implement a mock authentication system.
+
+Features:
+
+- Login.
+- Registration.
+- OTP verification simulation.
+- Logout.
+- Session persistence.
+- Customer profile.
+- Protected customer routes.
+- Protected admin routes.
+
+Provide clearly labelled demonstration accounts.
+
+For example:
+
+Customer:
+customer@medicare.demo
+
+Admin:
+admin@medicare.demo
+
+Use a demo password documented in the project.
+
+Do not implement real OTP delivery or real authentication claims using mock data.
+
+Keep authentication logic isolated in an auth service so it can later be replaced with a real backend.
+
+==================================================
+13. CHECKOUT WORKFLOW
+==================================================
+
+Implement a complete multi-step checkout.
+
+STEP 1: CUSTOMER AUTHENTICATION
+
+If the user is not logged in, redirect to login and return them to checkout afterwards.
+
+STEP 2: ADDRESS SELECTION
+
+- Select saved address.
+- Add address.
+- Edit address.
+- Delete address.
+- Select delivery address.
+
+STEP 3: PRESCRIPTION VERIFICATION
+
+If the cart contains prescription-required products:
+
+- Show prescription upload.
+- Allow image/PDF selection.
+- Show uploaded file name and preview where supported.
+- Allow replacement.
+- Link prescription to relevant order items.
+- Show verification status.
+
+STEP 4: DELIVERY
+
+- Display delivery options.
+- Display delivery estimate.
+- Calculate delivery charges.
+- Check simulated pincode serviceability.
+
+STEP 5: PAYMENT
+
+Provide simulated payment options:
+
+- UPI.
+- Cards.
+- Net banking.
+- Cash on delivery where eligible.
+
+Implement a simulated payment success and failure flow.
+
+STEP 6: ORDER REVIEW
+
+Display:
+- Customer.
+- Address.
+- Products.
+- Quantities.
+- Discounts.
+- Taxes.
+- Delivery.
+- Total.
+- Prescription status.
+
+STEP 7: ORDER CONFIRMATION
+
+On successful simulated payment:
+
+- Generate unique order ID.
+- Create order.
+- Save order to persistent mock storage.
+- Update stock in the mock inventory.
+- Clear purchased cart items.
+- Display order success page.
+
+Never mark a prescription-required order as eligible for dispensing solely because a file was uploaded.
+
+In this mock frontend, clearly separate simulated verification from real pharmacist approval.
+
+==================================================
+14. PRESCRIPTION MANAGEMENT
+==================================================
+
+Implement a complete prescription module.
+
+CUSTOMER FEATURES:
+
+- Upload prescription.
+- Accept JPG, PNG and PDF.
+- File validation.
+- Preview supported files.
+- Remove uploaded file.
+- View prescription history.
+- View verification status.
+- Link prescription to an order.
+
+ADMIN FEATURES:
+
+- View submitted prescriptions.
+- View associated customer.
+- View uploaded document.
+- View associated order.
+- Mark as pending.
+- Simulate approval.
+- Simulate rejection.
+- Request clarification.
+- Enter review remarks.
+- Maintain review history.
+
+Use statuses:
+
+- Uploaded.
+- Under Review.
+- Approved.
+- Rejected.
+- Clarification Required.
+
+IMPORTANT:
+
+Do not treat mock approval as real pharmacy verification.
+
+Prescription files must not be exposed using public URLs.
+
+For this prototype, use suitable local mock storage or IndexedDB for small demonstration files. Clearly identify the limitations of browser-only storage.
+
+==================================================
+15. CUSTOMER ACCOUNT
+==================================================
+
+Implement all customer dashboard functionality.
+
+PROFILE:
+- View profile.
+- Edit profile.
+- Save changes.
+
+ORDERS:
+- Order list.
+- Order details.
+- Order status.
+- Tracking timeline.
+- Cancellation simulation.
+- Refund status.
+
+ADDRESSES:
+- Add.
+- Edit.
+- Delete.
+- Default address.
+
+PRESCRIPTIONS:
+- Upload.
+- View.
+- Review status.
+- History.
+
+WISHLIST:
+- View products.
+- Remove.
+- Add to cart.
+
+REFILLS:
+- View previously purchased eligible products.
+- Reorder products.
+
+REVIEWS:
+- Submit ratings.
+- Write review.
+- Display existing reviews.
+
+WALLET:
+- Mock wallet balance.
+- Transaction history.
+
+NOTIFICATIONS:
+- Order updates.
+- Payment updates.
+- Prescription status.
+- Promotional notifications.
+
+All changes should be reflected in the UI and persisted.
+
+==================================================
+16. ADMIN DASHBOARD
+==================================================
+
+Build a complete working administration frontend.
+
+ADMIN OVERVIEW:
+
+Use realistic dashboard statistics:
+
+- Total revenue.
+- Orders.
+- Customers.
+- Products.
+- Pending orders.
+- Low-stock products.
+- Prescription reviews.
+- Recent transactions.
+- Monthly sales.
+- Top-selling products.
+- Category performance.
+
+Use Recharts if already available.
+
+PRODUCT MANAGEMENT:
+
+Implement:
+- Product list.
+- Search.
+- Filters.
+- Add product.
+- Edit product.
+- Delete/deactivate product.
+- Upload product images.
+- Manage variants.
+- Set pricing.
+- Set stock.
+- Set prescription requirement.
+- Product status.
+
+CATEGORY MANAGEMENT:
+
+- Add category.
+- Edit category.
+- Delete category.
+- Add subcategory.
+- Manage category hierarchy.
+
+BRAND MANAGEMENT:
+
+- Add brand.
+- Edit brand.
+- Delete brand.
+- Manage brand logos.
+
+INVENTORY:
+
+- View inventory.
+- Update stock.
+- Adjust quantities.
+- View low stock.
+- View out-of-stock products.
+- View warehouse.
+- View batch details.
+
+BATCH MANAGEMENT:
+
+- Batch number.
+- Manufacturing date.
+- Expiry date.
+- Available quantity.
+- Supplier.
+- Expiry alerts.
+
+ORDER MANAGEMENT:
+
+- View all orders.
+- Search orders.
+- Filter orders.
+- View details.
+- Update order status.
+- View payment status.
+- View prescription status.
+- Simulate packing and shipment.
+
+PRESCRIPTION MANAGEMENT:
+
+- Review uploaded prescriptions.
+- View associated customer.
+- View associated order.
+- Simulate pharmacist review.
+- Add remarks.
+- Record review history.
+
+CUSTOMER MANAGEMENT:
+
+- Customer list.
+- Customer details.
+- Order history.
+- Account status.
+
+PAYMENT MANAGEMENT:
+
+- Transaction list.
+- Payment status.
+- Payment method.
+- Transaction reference.
+
+REFUNDS:
+
+- View requests.
+- Approve/reject mock requests.
+- Update refund status.
+
+SUPPLIERS:
+
+- Add supplier.
+- Edit supplier.
+- View supplied products.
+- View contact details.
+
+SELLERS:
+
+- Seller applications.
+- Business details.
+- Verification status.
+- Approval simulation.
+
+COUPONS:
+
+- Create coupons.
+- Edit coupons.
+- Set discount.
+- Set validity.
+- Set minimum order amount.
+- Activate/deactivate.
+
+BANNERS:
+
+- Manage homepage promotional banners.
+
+REVIEWS:
+
+- View reviews.
+- Moderate reviews.
+
+ANALYTICS:
+
+- Revenue chart.
+- Orders chart.
+- Customer growth.
+- Product performance.
+- Category analytics.
+- Inventory reports.
+
+SETTINGS:
+
+- Business details.
+- Delivery settings.
+- Payment settings.
+- Staff accounts.
+- Roles.
+- Permissions.
+
+All CRUD operations should work using mock data.
+
+Use confirmation dialogs for destructive operations.
+
+==================================================
+17. REALISTIC MOCK DATA
+==================================================
+
+This is extremely important.
+
+Do not build a website with only hardcoded static HTML content.
+
+Create centralized mock datasets.
+
+PRODUCT DATA:
+
+Create at least 40–60 realistic sample products covering all major categories.
+
+Every product should have:
+
+- id.
+- name.
+- slug.
+- description.
+- brand.
+- category.
+- subcategory.
+- images.
+- variants.
+- SKU.
+- MRP.
+- selling price.
+- discount.
+- rating.
+- review count.
+- stock.
+- prescriptionRequired.
+- product specifications.
+- featured status.
+- bestseller status.
+
+Create multiple variants for selected products.
+
+Create realistic categories and brands.
+
+Also create:
+
+- 10–15 brands.
+- 10–15 categories.
+- 10–20 customers.
+- 20–30 sample orders.
+- 10 sample prescriptions.
+- 10 sample reviews.
+- 5–10 coupons.
+- 5–10 suppliers.
+- 5–10 doctors.
+- Sample inventory and batch records.
+
+Use INR formatting.
+
+Use the Indian numbering format where appropriate.
+
+Use realistic Indian addresses and six-digit pincodes.
+
+All medical product information should be illustrative and should not be presented as verified clinical guidance.
+
+Use generic product examples or appropriately labelled demonstration records.
+
+==================================================
+18. CENTRALIZED MOCK DATA AND SERVICE LAYER
+==================================================
+
+Do not scatter mock data across components.
+
+Create centralized datasets.
+
+Create service functions such as:
+
+productService:
+- getProducts()
+- getProductById()
+- getProductBySlug()
+- searchProducts()
+- filterProducts()
+- getRelatedProducts()
+
+cartService:
+- getCart()
+- addToCart()
+- removeFromCart()
+- updateQuantity()
+- clearCart()
+
+wishlistService:
+- getWishlist()
+- addToWishlist()
+- removeFromWishlist()
+
+orderService:
+- createOrder()
+- getOrders()
+- getOrderById()
+- updateOrderStatus()
+- cancelOrder()
+
+prescriptionService:
+- uploadPrescription()
+- getPrescriptions()
+- updatePrescriptionStatus()
+
+adminService:
+- createProduct()
+- updateProduct()
+- deleteProduct()
+- getInventory()
+- updateInventory()
+- getDashboardStatistics()
+
+All components should consume data through these services or the corresponding state stores.
+
+This will make the application easy to connect to FastAPI later.
+
+==================================================
+19. STATE MANAGEMENT AND DATA PERSISTENCE
+==================================================
+
+Implement centralized state management.
+
+Manage:
+
+- Authentication.
+- Customer profile.
+- Cart.
+- Wishlist.
+- Products.
+- Categories.
+- Orders.
+- Addresses.
+- Prescriptions.
+- Notifications.
+- Coupons.
+- Admin data.
+
+Persist appropriate data in LocalStorage.
+
+Use namespaced keys.
+
+Example:
+
+medicare_auth
+medicare_cart
+medicare_wishlist
+medicare_orders
+medicare_addresses
+medicare_prescriptions
+medicare_products
+medicare_inventory
+
+Do not persist sensitive information such as passwords or prescription documents in plain LocalStorage.
+
+For demonstration authentication, use non-sensitive mock session data.
+
+Use IndexedDB or another appropriate browser-side storage mechanism for uploaded sample documents if needed.
+
+Handle corrupted storage gracefully.
+
+Ensure data survives page refresh.
+
+Ensure multiple components display synchronized state.
+
+==================================================
+20. PROFESSIONAL UI EFFECTS AND ANIMATIONS
+==================================================
+
+Add modern animations without sacrificing performance.
+
+Use Framer Motion where available.
+
+GLOBAL:
+- Smooth page transitions.
+- Fade-up section reveals.
+- Subtle staggered animations.
+- Reduced-motion support.
+
+HEADER:
+- Sticky navigation.
+- Smooth header transitions.
+- Animated mega-menu.
+- Search dropdown animation.
+
+PRODUCT CARDS:
+- Hover elevation.
+- Image zoom.
+- Wishlist heart animation.
+- Add-to-cart feedback.
+- Button-to-quantity-stepper transition.
+
+CART:
+- Slide-in cart drawer.
+- Product added confirmation.
+- Animated cart badge.
+- Delivery progress animation.
+
+PRODUCT DETAILS:
+- Smooth image transitions.
+- Animated image gallery.
+- Sticky buy box.
+- Smooth section navigation.
+
+CHECKOUT:
+- Animated step indicator.
+- Smooth step transitions.
+- Validation feedback.
+- Order success animation.
+
+ADMIN:
+- Animated sidebar.
+- Smooth modal transitions.
+- Chart loading.
+- Toast notifications.
+- Table row hover effects.
+
+Use CSS transitions for simple interactions.
+
+Do not add animation to every element.
+
+Prioritize smooth 60fps performance.
+
+==================================================
+21. RESPONSIVE DESIGN
+==================================================
+
+Test the entire website across:
+
+- 360px mobile.
+- 390px mobile.
+- 430px mobile.
+- 768px tablet.
+- 1024px laptop.
+- 1280px desktop.
+- 1440px large desktop.
+
+Ensure:
+
+- No horizontal overflow.
+- Proper product grids.
+- Responsive navigation.
+- Mobile filter drawers.
+- Mobile-friendly forms.
+- Proper product image scaling.
+- Responsive admin tables.
+- Mobile dashboard navigation.
+- Sticky mobile purchase controls.
+
+Do not simply shrink desktop designs.
+
+Adapt layouts appropriately for mobile.
+
+==================================================
+22. ACCESSIBILITY AND USER EXPERIENCE
+==================================================
+
+Implement:
+
+- Semantic HTML.
+- Accessible labels.
+- Keyboard navigation.
+- Visible focus states.
+- Appropriate contrast.
+- Accessible dialogs.
+- Form error messages.
+- Alt text for images.
+- Touch-friendly buttons.
+- Proper heading hierarchy.
+
+Use WCAG AA as the target for accessibility.
+
+==================================================
+23. ERROR HANDLING AND EDGE CASES
+==================================================
+
+Handle:
+
+- Product not found.
+- Out-of-stock product.
+- Quantity exceeding stock.
+- Empty cart.
+- Empty wishlist.
+- Invalid coupon.
+- Expired coupon.
+- Invalid pincode.
+- Unsupported file format.
+- Oversized prescription file.
+- Payment failure.
+- Duplicate order submission.
+- Authentication failure.
+- Invalid form data.
+- Network error simulation.
+- Missing images.
+- Corrupted LocalStorage.
+
+Use meaningful error messages.
+
+Never leave the user with a blank screen.
+
+==================================================
+24. PERFORMANCE OPTIMIZATION
+==================================================
+
+Implement:
+
+- Lazy loading images.
+- Responsive image sizing.
+- Code splitting where practical.
+- Lazy-loaded routes.
+- Memoization when useful.
+- Optimized React rendering.
+- Debounced search.
+- Efficient filtering.
+- Reusable components.
+- Avoid unnecessary dependencies.
+
+Do not sacrifice maintainability for premature optimization.
+
+==================================================
+25. SECURITY AND PHARMACY-SPECIFIC SAFETY
+==================================================
+
+Although this version uses mock data, structure the frontend with production security in mind.
+
+- Protect admin routes.
+- Separate admin and customer roles.
+- Do not expose prescription documents publicly.
+- Validate file types and sizes.
+- Avoid rendering untrusted HTML.
+- Avoid storing passwords in browser storage.
+- Do not hardcode real API credentials.
+- Do not claim that simulated payment is real.
+- Do not claim that simulated prescription approval is actual pharmacist verification.
+- Do not permit mock UI interactions to bypass real prescription requirements in a future backend.
+
+The frontend must clearly distinguish demonstration data and simulated actions from actual pharmacy operations.
+
+==================================================
+26. CODE QUALITY REQUIREMENTS
+==================================================
+
+Write clean, maintainable, modular React code.
+
+Rules:
+
+1. Use TypeScript properly.
+2. Avoid unnecessary use of any.
+3. Use reusable components.
+4. Avoid massive single-file components.
+5. Separate business logic from UI.
+6. Use proper interfaces.
+7. Avoid duplicate code.
+8. Use meaningful variable names.
+9. Keep styling consistent.
+10. Handle errors.
+11. Add loading states.
+12. Use clean routing.
+13. Remove unused imports.
+14. Avoid console errors.
+15. Avoid broken images.
+16. Avoid placeholder buttons.
+17. Avoid dead navigation links.
+18. Avoid fake interactions that do not update state.
+
+Do not create a single App.tsx containing the entire website.
+
+==================================================
+27. TESTING AND FINAL VERIFICATION
+==================================================
+
+After implementation, perform a complete functional audit.
+
+Check:
+
+CUSTOMER EXPERIENCE:
+- Homepage loads.
+- Navigation works.
+- Categories open.
+- Search returns products.
+- Filters work.
+- Sorting works.
+- Product details open.
+- Variants work.
+- Wishlist works.
+- Cart works.
+- Quantity changes work.
+- Coupon calculations work.
+- Login works.
+- Customer routes are protected.
+- Address management works.
+- Prescription upload works.
+- Checkout works.
+- Payment simulation works.
+- Order creation works.
+- Order tracking works.
+- Customer dashboard works.
+
+ADMIN EXPERIENCE:
+- Admin login works.
+- Dashboard loads.
+- Product CRUD works.
+- Category CRUD works.
+- Brand CRUD works.
+- Inventory updates work.
+- Batch information works.
+- Order management works.
+- Prescription review simulation works.
+- Customer management works.
+- Coupon management works.
+- Reports display data.
+
+TECHNICAL CHECKS:
+- All routes load.
+- No broken imports.
+- No TypeScript errors.
+- No console errors.
+- No missing assets.
+- No horizontal overflow.
+- No blank pages.
+- No broken forms.
+- No duplicate order submission.
+- LocalStorage persistence works.
+- Responsive layouts work.
+
+Run the existing project scripts.
+
+Use the available lint, type-check and build commands.
+
+Fix all errors rather than merely reporting them.
+
+==================================================
+28. IMPLEMENTATION EXECUTION STRATEGY
+==================================================
+
+Follow this order.
+
+PHASE 1: PROJECT AUDIT
+- Inspect every provided file.
+- Understand the existing code.
+- Map existing pages and assets.
+- Identify missing functionality.
+
+PHASE 2: PROJECT FOUNDATION
+- Organize the architecture.
+- Configure routing.
+- Configure global layouts.
+- Establish shared components.
+- Configure state management.
+
+PHASE 3: CUSTOMER STOREFRONT
+- Homepage.
+- Header and navigation.
+- Categories.
+- Product listings.
+- Search.
+- Product details.
+- Brand pages.
+
+PHASE 4: SHOPPING FUNCTIONALITY
+- Cart.
+- Wishlist.
+- Product variants.
+- Coupons.
+- Checkout.
+- Payment simulation.
+- Order confirmation.
+
+PHASE 5: CUSTOMER ACCOUNT
+- Authentication.
+- Profile.
+- Addresses.
+- Orders.
+- Tracking.
+- Prescriptions.
+- Reorders.
+- Notifications.
+
+PHASE 6: ADMIN APPLICATION
+- Admin authentication.
+- Dashboard.
+- Products.
+- Categories.
+- Inventory.
+- Batches.
+- Orders.
+- Prescriptions.
+- Customers.
+- Payments.
+- Reports.
+
+PHASE 7: ADDITIONAL MODULES
+- Doctor consultation.
+- Suppliers.
+- Sellers.
+- Offers.
+- Blog.
+- Support.
+
+PHASE 8: UI POLISH
+- Animations.
+- Responsive layouts.
+- Loading states.
+- Empty states.
+- Error states.
+- Accessibility.
+
+PHASE 9: TESTING
+- Functional testing.
+- Route testing.
+- Build testing.
+- Responsive testing.
+- Fix all issues.
+
+==================================================
+29. CRITICAL EXECUTION INSTRUCTIONS
+==================================================
+
+DO NOT JUST EXPLAIN HOW TO BUILD THE APPLICATION.
+
+ACTUALLY BUILD IT.
+
+Do not stop after analysing the files.
+
+Do not provide only sample components.
+
+Do not generate a new design instead of using the provided Stitch designs.
+
+Do not remove existing pages.
+
+Do not skip admin pages.
+
+Do not leave buttons non-functional.
+
+Do not use hardcoded static product cards when centralized mock data can be used.
+
+Do not implement only the homepage.
+
+Do not create fake payment integrations.
+
+Do not pretend the mock backend is a production backend.
+
+If the project is too large to complete in one generation, work incrementally.
+
+Complete one phase at a time.
+
+Maintain a checklist of completed and pending modules.
+
+Preserve all completed work between iterations.
+
+If you encounter an error:
+1. Identify the root cause.
+2. Fix it.
+3. Verify the affected functionality.
+4. Continue implementation.
+
+If a required file or dependency is missing, resolve it appropriately instead of silently skipping functionality.
+
+If the AI Studio environment has execution limitations, explain the specific limitation and complete all work possible within the available environment.
+
+==================================================
+30. FINAL DELIVERABLE
+==================================================
+
+The final result must be a complete, polished, functional React frontend.
+
+It must include:
+
+- All existing Stitch-designed pages.
+- All customer-facing e-commerce pages.
+- Complete product discovery.
+- Functional shopping cart.
+- Functional wishlist.
+- Complete checkout flow.
+- Mock authentication.
+- Prescription management.
+- Customer dashboard.
+- Admin dashboard.
+- Product management.
+- Inventory management.
+- Batch management.
+- Order management.
+- Doctor consultation.
+- Offers and coupons.
+- Blog and support.
+- Centralized mock data.
+- Local persistence.
+- Professional animations.
+- Fully responsive layouts.
+- Error and empty states.
+
+The application must be ready for future integration with a FastAPI backend and PostgreSQL database.
+
+FINAL QUALITY STANDARD:
+
+The finished website should feel like a professionally engineered, premium commercial health-tech e-commerce application.
+
+It must be visually impressive, creative, smooth, consistent, easy to navigate and genuinely functional.
+
+START BY INSPECTING THE COMPLETE PROVIDED PROJECT AND THEN IMPLEMENT THE APPLICATION.

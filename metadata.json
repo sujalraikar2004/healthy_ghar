@@ -1,0 +1,6 @@
+{
+  "name": "MediCare - Healthy Ghar Online Pharmacy",
+  "description": "India's premier digital healthcare dispensary and medicine e-commerce platform offering certified pharmaceuticals, cold-chain delivery, prescription verification, and doctor teleconsultations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
