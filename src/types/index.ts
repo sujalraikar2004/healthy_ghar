@@ -10,6 +10,20 @@ export interface ProductVariant {
   discountPercent: number;
   sku: string;
   inStock: boolean;
+  parentVariantId?: string | null;
+  variantGroups?: Array<{ name: string; value: string }>;
+  attributes?: Record<string, string>;
+  properties?: Record<string, string>;
+  images?: string[];
+  availableQuantity?: number;
+  productDetails?: {
+    name?: string; shortDescription?: string; description?: string; manufacturer?: string; composition?: string;
+    dosageForm?: string; strength?: string; ingredients?: string[]; usageInformation?: string;
+    sideEffectsInformation?: string; warnings?: string[]; tags?: string[]; specifications?: Record<string, string>;
+    requiresPrescription?: boolean; scheduleClass?: string; storageInstructions?: string; productType?: string;
+    unit?: string; taxRatePercent?: number;
+    categoryId?: { name?: string; slug?: string } | string; brandId?: { name?: string; slug?: string } | string;
+  };
 }
 
 export interface GenericSubstitute {
@@ -71,6 +85,7 @@ export interface Product {
 export interface CartItem {
   product: Product;
   quantity: number;
+  serverItemId?: string;
   selectedVariant?: ProductVariant;
   autoRefill?: boolean;
   refillIntervalDays?: number;
@@ -87,6 +102,7 @@ export interface Address {
   id: string;
   name: string;
   phone: string;
+  alternatePhone?: string;
   tag: 'Home' | 'Office' | 'Parents' | 'Other';
   flatNo: string;
   street: string;
@@ -96,6 +112,7 @@ export interface Address {
   pincode: string;
   isDefault: boolean;
   isHyperlocalEligible?: boolean;
+  location?: { latitude: number; longitude: number; accuracy?: number };
 }
 
 export interface Prescription {

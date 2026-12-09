@@ -1,0 +1,190 @@
+{
+  "metadata.json": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2699213,
+    "ast_hash": "5886bf59d024dc40371e3120232a0769",
+    "semantic_hash": "5886bf59d024dc40371e3120232a0769",
+    "ast_empty": true
+  },
+  "package.json": {
+    "mtime": 1793863788.82366,
+    "seen": 1796053557.269928,
+    "ast_hash": "99665a7a7df43af88556c466f7649cfd",
+    "semantic_hash": "99665a7a7df43af88556c466f7649cfd"
+  },
+  "src/App.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2699788,
+    "ast_hash": "895a02b8c161470b7df66a47964218d1",
+    "semantic_hash": "895a02b8c161470b7df66a47964218d1"
+  },
+  "src/components/CartDrawer.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2700064,
+    "ast_hash": "0d05dcdd45500837c350472a34f3874b",
+    "semantic_hash": "0d05dcdd45500837c350472a34f3874b"
+  },
+  "src/components/Footer.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2700334,
+    "ast_hash": "d0c17f49c7e0c3a13ba8c912b78f3a66",
+    "semantic_hash": "d0c17f49c7e0c3a13ba8c912b78f3a66"
+  },
+  "src/components/HoneycombTransition.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2700565,
+    "ast_hash": "08cf0b6640e535dc46c8861ada3bd981",
+    "semantic_hash": "08cf0b6640e535dc46c8861ada3bd981"
+  },
+  "src/components/Navbar.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2700806,
+    "ast_hash": "4946347ea1eeb29202904d2467da478c",
+    "semantic_hash": "4946347ea1eeb29202904d2467da478c"
+  },
+  "src/components/PincodeModal.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2701032,
+    "ast_hash": "579c9baa99e5f15761c85cf724360110",
+    "semantic_hash": "579c9baa99e5f15761c85cf724360110"
+  },
+  "src/components/PrescriptionFloatingButton.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2701273,
+    "ast_hash": "f596a8a637e7b8d5a1a2bbedafc1b008",
+    "semantic_hash": "f596a8a637e7b8d5a1a2bbedafc1b008"
+  },
+  "src/components/PrescriptionUploadModal.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.27015,
+    "ast_hash": "211bc8f252a0eb35d42be9a5aab90840",
+    "semantic_hash": "211bc8f252a0eb35d42be9a5aab90840"
+  },
+  "src/components/ToastNotification.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2701719,
+    "ast_hash": "47d21a0279f67312e7b19252f30e36d0",
+    "semantic_hash": "47d21a0279f67312e7b19252f30e36d0"
+  },
+  "src/data/mockData.ts": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2701948,
+    "ast_hash": "9920363c5cf155a38d8b889aa04283fe",
+    "semantic_hash": "9920363c5cf155a38d8b889aa04283fe"
+  },
+  "src/index.css": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2702181,
+    "ast_hash": "ca8e9c77b406371b2108257710d954fa",
+    "semantic_hash": "ca8e9c77b406371b2108257710d954fa",
+    "ast_empty": true
+  },
+  "src/main.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2702198,
+    "ast_hash": "c54bc4338b4552045d4ff81e948ad087",
+    "semantic_hash": "c54bc4338b4552045d4ff81e948ad087"
+  },
+  "src/pages/AllCategoriesPage.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.270241,
+    "ast_hash": "094c774bfdf7cdfd271c6bf078767ade",
+    "semantic_hash": "094c774bfdf7cdfd271c6bf078767ade"
+  },
+  "src/pages/AllMedicinesPage.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2702644,
+    "ast_hash": "b50be817fedcccd9ee913b769936155a",
+    "semantic_hash": "b50be817fedcccd9ee913b769936155a"
+  },
+  "src/pages/AuthPage.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2702863,
+    "ast_hash": "fe80c2eac0409db28ce67b65d3d0a8b4",
+    "semantic_hash": "fe80c2eac0409db28ce67b65d3d0a8b4"
+  },
+  "src/pages/CartAndCheckoutPage.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2703075,
+    "ast_hash": "ce3dd221df12f6dc61c4e5b918bb0970",
+    "semantic_hash": "ce3dd221df12f6dc61c4e5b918bb0970"
+  },
+  "src/pages/DoctorConsultationPage.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2703288,
+    "ast_hash": "bcadd15bb847a3d36220d86b245357bf",
+    "semantic_hash": "bcadd15bb847a3d36220d86b245357bf"
+  },
+  "src/pages/HealthConcernsPage.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2703514,
+    "ast_hash": "ddad78c3778e98bf42d4954c7c293a60",
+    "semantic_hash": "ddad78c3778e98bf42d4954c7c293a60"
+  },
+  "src/pages/HomePage.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2703733,
+    "ast_hash": "f0104625237a3287716f0d5d18155ed7",
+    "semantic_hash": "f0104625237a3287716f0d5d18155ed7"
+  },
+  "src/pages/MyOrdersPage.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2703946,
+    "ast_hash": "cda53c0f2954615a69e53ba226c6319b",
+    "semantic_hash": "cda53c0f2954615a69e53ba226c6319b"
+  },
+  "src/pages/OrderConfirmationPage.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.270417,
+    "ast_hash": "8fb58bbcb90b706fc4d92fbb751a5be3",
+    "semantic_hash": "8fb58bbcb90b706fc4d92fbb751a5be3"
+  },
+  "src/pages/PatientProfilePage.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2704391,
+    "ast_hash": "89bb7865a5130eac2776ef52818a568e",
+    "semantic_hash": "89bb7865a5130eac2776ef52818a568e"
+  },
+  "src/pages/ProductDetailPage.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2704606,
+    "ast_hash": "b908aad1c6fb6c0fbbae22821edd702e",
+    "semantic_hash": "b908aad1c6fb6c0fbbae22821edd702e"
+  },
+  "src/pages/WishlistPage.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2704947,
+    "ast_hash": "06db13cec683e12b54f469862a6512ae",
+    "semantic_hash": "06db13cec683e12b54f469862a6512ae"
+  },
+  "src/store/AppContext.tsx": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2705164,
+    "ast_hash": "573ca2192b140069c3cd5ba9b435cf95",
+    "semantic_hash": "573ca2192b140069c3cd5ba9b435cf95"
+  },
+  "src/types/index.ts": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.270538,
+    "ast_hash": "5fdcd6571f40c7b385ef36ff916c372f",
+    "semantic_hash": "5fdcd6571f40c7b385ef36ff916c372f"
+  },
+  "tsconfig.json": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2705603,
+    "ast_hash": "c9ce11f97b614219001b418db5fe4190",
+    "semantic_hash": "c9ce11f97b614219001b418db5fe4190"
+  },
+  "vite.config.ts": {
+    "mtime": 1793843830.0,
+    "seen": 1796053557.2705789,
+    "ast_hash": "73f4702488a6cab080ba164c521eb19c",
+    "semantic_hash": "73f4702488a6cab080ba164c521eb19c"
+  },
+  "package-lock.json": {
+    "mtime": 1793863796.6393325,
+    "seen": 1796053557.2705982,
+    "ast_hash": "98370335d686e9fe5c13b698669b2972",
+    "semantic_hash": "98370335d686e9fe5c13b698669b2972"
+  }
+}

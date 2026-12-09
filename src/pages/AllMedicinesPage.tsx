@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useApp } from '../store/AppContext';
 import { PrescriptionUploadModal } from '../components/PrescriptionUploadModal';
+import { api, mapProduct, CatalogueFacets } from '../lib/api';
 
 export const AllMedicinesPage: React.FC = () => {
-  const { products, addToCart, navigateTo, pageParams, toggleWishlist, isWishlisted } = useApp();
+  const { products, addToCart, navigateTo, pageParams, toggleWishlist, isWishlisted, activePincode } = useApp();
 
   const [isRxModalOpen, setIsRxModalOpen] = useState(false);
   const [internalSearch, setInternalSearch] = useState(pageParams?.query || '');
@@ -18,7 +19,14 @@ export const AllMedicinesPage: React.FC = () => {
   );
   const [selectedManufacturer, setSelectedManufacturer] = useState<string[]>([]);
   const [selectedSchedule, setSelectedSchedule] = useState<string>('');
+  const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string[]>>({});
   const [currentPage, setCurrentPage] = useState(1);
+  const [catalogueItems, setCatalogueItems] = useState<typeof products>([]);
+  const [catalogueTotal, setCatalogueTotal] = useState(0);
+  const [catalogueTotalPages, setCatalogueTotalPages] = useState(1);
+  const [catalogueFacets, setCatalogueFacets] = useState<CatalogueFacets>({});
+  const [catalogueLoaded, setCatalogueLoaded] = useState(false);
+  const [catalogueLoading, setCatalogueLoading] = useState(false);
 
   // Toggle helpers
   const toggleDosageForm = (form: string) => {
@@ -39,6 +47,17 @@ export const AllMedicinesPage: React.FC = () => {
     );
   };
 
+  const toggleAttribute = (name: string, value: string) => {
+    setSelectedAttributes((previous) => {
+      const values = previous[name] || [];
+      const nextValues = values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
+      const next = { ...previous };
+      if (nextValues.length) next[name] = nextValues;
+      else delete next[name];
+      return next;
+    });
+  };
+
   const clearAllFilters = () => {
     setInternalSearch('');
     setRxFilter('all');
@@ -46,10 +65,11 @@ export const AllMedicinesPage: React.FC = () => {
     setSelectedTherapeutics([]);
     setSelectedManufacturer([]);
     setSelectedSchedule('');
+    setSelectedAttributes({});
     setCurrentPage(1);
   };
 
-  const filteredProducts = useMemo(() => {
+  const localFilteredProducts = useMemo(() => {
     let result = [...products];
 
     if (internalSearch.trim()) {
@@ -115,7 +135,47 @@ export const AllMedicinesPage: React.FC = () => {
   ]);
 
   const itemsPerPage = 9;
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / itemsPerPage));
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams();
+    if (internalSearch.trim()) params.set('search', internalSearch.trim());
+    const categoryFilter = pageParams?.category;
+    if (categoryFilter) params.set('category', categoryFilter);
+    if (selectedDosageForms.length) params.set('dosageForm', selectedDosageForms.join(','));
+    if (selectedManufacturer.length) params.set('manufacturer', selectedManufacturer.join(','));
+    if (selectedSchedule) params.set('scheduleClass', selectedSchedule);
+    const attributeQuery = Object.entries(selectedAttributes).flatMap(([name, values]) => values.map((value) => `${name}:${value}`)).join(',');
+    if (attributeQuery) params.set('attributes', attributeQuery);
+    if (rxFilter !== 'all') params.set('requiresPrescription', rxFilter === 'rx' ? 'true' : 'false');
+    const sortMap: Record<string, string> = {
+      'price-low': 'sellingPrice:asc',
+      'price-high': 'sellingPrice:desc',
+      discount: 'sellingPrice:asc',
+      prescribed: 'averageRating:desc',
+    };
+    const [sortByValue, sortOrder] = (sortMap[sortBy] || 'createdAt:desc').split(':');
+    params.set('sortBy', sortByValue);
+    params.set('sortOrder', sortOrder);
+    params.set('page', String(currentPage));
+    params.set('limit', String(itemsPerPage));
+    setCatalogueLoading(true);
+    void api.catalogue(params.toString()).then((result) => {
+      if (controller.signal.aborted) return;
+      setCatalogueItems(result.items.map(mapProduct));
+      setCatalogueTotal(result.meta?.total || 0);
+      setCatalogueTotalPages(result.meta?.totalPages || 1);
+      setCatalogueFacets(result.facets || {});
+      setCatalogueLoaded(true);
+    }).catch(() => {
+      if (!controller.signal.aborted) setCatalogueLoaded(false);
+    }).finally(() => {
+      if (!controller.signal.aborted) setCatalogueLoading(false);
+    });
+    return () => controller.abort();
+  }, [internalSearch, pageParams?.category, selectedTherapeutics, rxFilter, selectedDosageForms, selectedManufacturer, selectedSchedule, selectedAttributes, sortBy, currentPage]);
+
+  const filteredProducts = catalogueLoaded ? catalogueItems : localFilteredProducts;
+  const totalPages = catalogueLoaded ? catalogueTotalPages : Math.max(1, Math.ceil(localFilteredProducts.length / itemsPerPage));
   const currentItems = filteredProducts.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
@@ -167,7 +227,7 @@ export const AllMedicinesPage: React.FC = () => {
                   All Medicines &amp; Therapeutic Formulations
                 </h1>
                 <span className="font-label-sm text-label-sm text-primary bg-primary-fixed/40 px-2.5 py-0.5 rounded-full font-bold">
-                  {filteredProducts.length} verified products
+                  {catalogueLoaded ? catalogueTotal : filteredProducts.length} verified products
                 </span>
               </div>
               <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
@@ -389,7 +449,9 @@ export const AllMedicinesPage: React.FC = () => {
                 <span className="material-symbols-outlined text-outline text-[18px]">expand_less</span>
               </div>
               <div className="space-y-2.5 pt-3">
-                {['Tablets', 'Capsules', 'Syrups', 'Inhalers', 'Device', 'Gel'].map(form => (
+                {(catalogueFacets.dosageForms?.length ? catalogueFacets.dosageForms : ['Tablets', 'Capsules', 'Syrups', 'Inhalers', 'Device', 'Gel'].map(value => ({ value, label: value, count: 0 }))).map(facet => {
+                  const form = facet.value;
+                  return (
                   <label key={form} className="flex items-center justify-between cursor-pointer group">
                     <span className="flex items-center gap-2.5 font-body-sm text-body-sm text-on-surface group-hover:text-primary">
                       <input
@@ -400,11 +462,36 @@ export const AllMedicinesPage: React.FC = () => {
                       />
                       <span>{form}</span>
                     </span>
-                    <span className="text-[11px] text-outline font-mono">✓</span>
+                    <span className="text-[11px] text-outline font-mono">{facet.count || '—'}</span>
                   </label>
-                ))}
+                  );
+                })}
               </div>
             </div>
+
+            {Object.entries(catalogueFacets.attributes || {}).map(([name, values]) => (
+              <div key={name} className="bg-surface-container-lowest p-4 rounded-xl shadow-sm border border-outline-variant/30">
+                <span className="font-label-md text-label-md font-bold text-on-surface uppercase tracking-wide block mb-3 text-[12px]">
+                  {name}
+                </span>
+                <div className="space-y-2">
+                  {values.slice(0, 12).map((facet) => (
+                    <label key={facet.value} className="flex items-center justify-between cursor-pointer group text-[13px]">
+                      <span className="flex items-center gap-2 text-on-surface group-hover:text-primary">
+                        <input
+                          type="checkbox"
+                          checked={(selectedAttributes[name] || []).includes(facet.value)}
+                          onChange={() => toggleAttribute(name, facet.value)}
+                          className="accent-primary rounded"
+                        />
+                        <span>{facet.label}</span>
+                      </span>
+                      <span className="text-[11px] text-outline font-mono">{facet.count}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
 
             {/* Facet 3: Drug Schedule */}
             <div className="bg-surface-container-lowest p-4 rounded-xl shadow-sm border border-outline-variant/30">
@@ -412,7 +499,9 @@ export const AllMedicinesPage: React.FC = () => {
                 Drug Schedule
               </span>
               <div className="flex flex-wrap gap-2">
-                {['H', 'H1', 'OTC'].map(sched => (
+                {(catalogueFacets.schedules?.length ? catalogueFacets.schedules : ['H', 'H1', 'OTC'].map(value => ({ value, label: value, count: 0 }))).map(facet => {
+                  const sched = facet.value;
+                  return (
                   <button
                     key={sched}
                     type="button"
@@ -423,9 +512,10 @@ export const AllMedicinesPage: React.FC = () => {
                         : 'bg-surface-container text-on-surface hover:bg-surface-container-high'
                     }`}
                   >
-                    Schedule {sched}
+                    Schedule {sched} {facet.count ? `(${facet.count})` : ''}
                   </button>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -435,7 +525,9 @@ export const AllMedicinesPage: React.FC = () => {
                 Top Manufacturers
               </span>
               <div className="space-y-2">
-                {['GlaxoSmithKline', 'Sun Pharma', 'Cipla', 'Alkem', 'Mankind', 'Torrent'].map(m => (
+                {(catalogueFacets.manufacturers?.length ? catalogueFacets.manufacturers : ['GlaxoSmithKline', 'Sun Pharma', 'Cipla', 'Alkem', 'Mankind', 'Torrent'].map(value => ({ value, label: value, count: 0 }))).map(facet => {
+                  const m = facet.value;
+                  return (
                   <label key={m} className="flex items-center justify-between cursor-pointer group text-[13px]">
                     <span className="flex items-center gap-2 text-on-surface group-hover:text-primary">
                       <input
@@ -444,10 +536,12 @@ export const AllMedicinesPage: React.FC = () => {
                         onChange={() => toggleManufacturer(m)}
                         className="accent-primary rounded"
                       />
-                      <span>{m}</span>
+                      <span>{facet.label}</span>
                     </span>
+                    {facet.count ? <span className="text-[11px] text-outline font-mono">{facet.count}</span> : null}
                   </label>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </aside>
@@ -459,7 +553,7 @@ export const AllMedicinesPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary text-[20px]">local_shipping</span>
                 <span className="font-body-sm text-body-sm text-on-surface">
-                  Delivering to <strong className="font-label-sm text-primary font-bold">Mumbai 400018</strong>. All medicines temperature-monitored.
+                  {activePincode ? <>Delivering to <strong className="font-label-sm text-primary font-bold">{activePincode}</strong>. Delivery availability is checked at checkout.</> : 'Add a delivery pincode to see availability and delivery options.'}
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -727,7 +821,7 @@ export const AllMedicinesPage: React.FC = () => {
             {/* Pagination Controls */}
             <div className="w-full bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 border border-outline-variant/30">
               <span className="font-body-sm text-body-sm text-on-surface-variant">
-                Showing <strong className="text-on-surface font-semibold">{Math.min(filteredProducts.length, (currentPage - 1) * itemsPerPage + 1)} - {Math.min(filteredProducts.length, currentPage * itemsPerPage)}</strong> of {filteredProducts.length} verified products (Page {currentPage} of {totalPages})
+                Showing <strong className="text-on-surface font-semibold">{filteredProducts.length ? ((currentPage - 1) * itemsPerPage + 1) : 0} - {Math.min(catalogueLoaded ? catalogueTotal : filteredProducts.length, currentPage * itemsPerPage)}</strong> of {catalogueLoaded ? catalogueTotal : filteredProducts.length} verified products (Page {currentPage} of {totalPages})
               </span>
 
               <div className="flex items-center gap-1.5">

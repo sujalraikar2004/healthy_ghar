@@ -11,12 +11,32 @@ export const WishlistPage: React.FC = () => {
     addToCart,
     navigateTo,
     showToast,
-    products
+    products,
+    isAuthenticated,
+    activePincode
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<'all' | 'rx' | 'chronic' | 'nutrition' | 'devices'>('all');
   const [isRxModalOpen, setIsRxModalOpen] = useState(false);
   const [searchFilter, setSearchFilter] = useState('');
+
+  const rxCount = wishlist.filter((item) => item.product.isRxRequired).length;
+  const nutritionCount = wishlist.filter((item) => item.product.category === 'Vitamins & Supplements').length;
+  const deviceCount = wishlist.filter((item) => item.product.category === 'Healthcare Devices').length;
+  const priceDropCount = wishlist.filter((item) => item.priceDropAlert).length;
+  const coldChainCount = wishlist.filter((item) => item.product.coldChain?.required).length;
+  const savedValue = wishlist.reduce((total, item) => total + item.product.price, 0);
+
+  if (!isAuthenticated) {
+    return (
+      <div className="max-w-3xl mx-auto w-full px-4 py-20 text-center">
+        <span className="material-symbols-outlined text-primary text-6xl">favorite_border</span>
+        <h1 className="font-headline-md text-2xl font-bold text-on-surface mt-4">Sign in to view your wishlist</h1>
+        <p className="text-on-surface-variant mt-2">Your saved products are securely linked to your account.</p>
+        <button type="button" onClick={() => navigateTo('auth')} className="mt-6 bg-primary text-on-primary px-6 py-3 rounded-xl font-bold">Sign in</button>
+      </div>
+    );
+  }
 
   const filteredItems = wishlist.filter(item => {
     if (activeTab === 'rx' && !item.product.isRxRequired) return false;
@@ -40,14 +60,13 @@ export const WishlistPage: React.FC = () => {
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between text-label-sm font-label-sm gap-2 text-[12px]">
           <div className="flex items-center gap-2">
             <span className="inline-flex w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-            <span>Delivery to <strong>Mumbai 400018 (Worli Hub)</strong>: Active express dispatch slot open until 6:00 PM</span>
+            <span>{activePincode ? <>Delivery to <strong>{activePincode}</strong>: availability will be confirmed at checkout</> : 'Add a delivery pincode to see availability and delivery options.'}</span>
           </div>
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1 text-primary font-bold">
               <span className="material-symbols-outlined text-[16px]">notifications_active</span>
-              3 price drops synced today
+              {priceDropCount} price drop {priceDropCount === 1 ? 'alert' : 'alerts'}
             </span>
-            <span className="text-on-secondary-variant">ISO 9001:2015 Dispensary</span>
           </div>
         </div>
       </div>
@@ -107,8 +126,8 @@ export const WishlistPage: React.FC = () => {
               <div>
                 <div className="text-[12px] text-on-surface-variant font-medium">Total Saved Value</div>
                 <div className="flex items-baseline gap-2">
-                  <span className="font-title-md text-on-surface font-bold text-[18px]">₹3,420.80</span>
-                  <span className="text-[11px] text-primary font-bold">Save 18%</span>
+                  <span className="font-title-md text-on-surface font-bold text-[18px]">₹{savedValue.toFixed(2)}</span>
+                  <span className="text-[11px] text-primary font-bold">{wishlist.length} {wishlist.length === 1 ? 'item' : 'items'}</span>
                 </div>
               </div>
             </div>
@@ -120,8 +139,8 @@ export const WishlistPage: React.FC = () => {
               <div>
                 <div className="text-[12px] text-on-surface-variant font-medium">Price Drop Alerts</div>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="font-title-md text-tertiary font-bold text-[18px]">3 Active Today</span>
-                  <span className="text-[11px] text-on-surface-variant">• Up to 26% off</span>
+                  <span className="font-title-md text-tertiary font-bold text-[18px]">{priceDropCount} Active</span>
+                  <span className="text-[11px] text-on-surface-variant">saved price alerts</span>
                 </div>
               </div>
             </div>
@@ -133,8 +152,8 @@ export const WishlistPage: React.FC = () => {
               <div>
                 <div className="text-[12px] text-on-surface-variant font-medium">Refill Due Warning</div>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="font-title-md text-error font-bold text-[18px]">2 Medicines</span>
-                  <span className="text-[11px] text-on-surface-variant">in 5 days</span>
+                  <span className="font-title-md text-error font-bold text-[18px]">{rxCount} Medicines</span>
+                  <span className="text-[11px] text-on-surface-variant">need prescription</span>
                 </div>
               </div>
             </div>
@@ -146,8 +165,8 @@ export const WishlistPage: React.FC = () => {
               <div>
                 <div className="text-[12px] text-on-surface-variant font-medium">Cold-Chain Monitored</div>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="font-title-md text-on-surface font-bold text-[18px]">2 Products</span>
-                  <span className="text-[11px] text-primary font-bold">2°C – 8°C packs</span>
+                  <span className="font-title-md text-on-surface font-bold text-[18px]">{coldChainCount} Products</span>
+                  <span className="text-[11px] text-primary font-bold">cold-chain required</span>
                 </div>
               </div>
             </div>
@@ -162,10 +181,10 @@ export const WishlistPage: React.FC = () => {
             </div>
             <div>
               <h2 className="font-label-md text-on-surface font-bold text-[14px]">
-                Physician Prescription Required for 3 Saved Items
+                {rxCount ? `Physician Prescription Required for ${rxCount} Saved ${rxCount === 1 ? 'Item' : 'Items'}` : 'No prescription items saved'}
               </h2>
               <p className="text-body-sm text-on-surface-variant text-[12px] mt-0.5">
-                Augmentin 625 Duo, Telma-AM 40/5, and Sensiclav 625 require a valid Schedule H1 Rx. Upload your Rx for registered pharmacist validation in under 12 minutes.
+                {rxCount ? 'Some saved medicines require a valid prescription. Upload your prescription for pharmacist validation.' : 'Save prescription medicines here and their requirements will appear automatically.'}
               </p>
             </div>
           </div>
@@ -175,7 +194,7 @@ export const WishlistPage: React.FC = () => {
               onClick={() => navigateTo('consultation')}
               className="bg-surface-container-lowest hover:bg-surface text-on-surface font-label-sm text-[12px] font-bold px-3.5 py-2 rounded-xl shadow-sm transition-all"
             >
-              Consult Doctor (₹149)
+              Consult Doctor
             </button>
             <button
               type="button"
@@ -190,12 +209,12 @@ export const WishlistPage: React.FC = () => {
         {/* Segmented Filter Pills & Search */}
         <div className="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-outline-variant/30 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none w-full md:w-auto">
-            {[
+              {[
               { id: 'all', label: 'All Saved', count: wishlist.length },
-              { id: 'rx', label: 'Prescription (Rx)', count: 5 },
-              { id: 'chronic', label: 'Chronic Refills', count: 3 },
-              { id: 'nutrition', label: 'Daily Nutrition', count: 4 },
-              { id: 'devices', label: 'Devices', count: 2 }
+              { id: 'rx', label: 'Prescription (Rx)', count: rxCount },
+              { id: 'chronic', label: 'Chronic Refills', count: 0 },
+              { id: 'nutrition', label: 'Daily Nutrition', count: nutritionCount },
+              { id: 'devices', label: 'Devices', count: deviceCount }
             ].map(tab => (
               <button
                 key={tab.id}
@@ -228,7 +247,14 @@ export const WishlistPage: React.FC = () => {
         </div>
 
         {/* Wishlist Grid (Responsive 2-cols on mobile) */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+        {filteredItems.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-outline-variant/50 bg-surface-container-lowest p-12 text-center">
+            <span className="material-symbols-outlined text-primary text-5xl">inventory_2</span>
+            <h2 className="font-title-md text-xl font-bold text-on-surface mt-3">{wishlist.length ? 'No saved items match your search' : 'Your wishlist is empty'}</h2>
+            <p className="text-sm text-on-surface-variant mt-2">Save products from the catalogue and they will appear here.</p>
+            <button type="button" onClick={() => navigateTo('all-medicines')} className="mt-5 bg-primary text-on-primary px-5 py-2.5 rounded-xl font-bold">Browse products</button>
+          </div>
+        ) : <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
           {filteredItems.map(item => (
             <article
               key={item.product.id}
@@ -324,7 +350,7 @@ export const WishlistPage: React.FC = () => {
               </div>
             </article>
           ))}
-        </div>
+        </div>}
 
         {/* Chronic CarePlus Program Module */}
         <section className="bg-gradient-to-br from-surface-container-lowest to-surface-container-low rounded-2xl p-6 sm:p-8 shadow-sm border border-outline-variant/30">
@@ -345,17 +371,16 @@ export const WishlistPage: React.FC = () => {
             <div className="lg:col-span-5 bg-surface-container-lowest p-5 rounded-2xl shadow-sm border border-outline-variant/30 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-on-surface text-[14px]">Selected for Auto-Refill</span>
-                <span className="text-[11px] font-bold text-primary bg-secondary-fixed px-2 py-0.5 rounded">2 Chronic Meds</span>
+                <span className="text-[11px] font-bold text-primary bg-secondary-fixed px-2 py-0.5 rounded">{wishlist.filter((item) => item.product.isRxRequired).length} Prescription Items</span>
               </div>
               <div className="space-y-2 text-[12px]">
-                <div className="flex justify-between p-2 bg-surface-container-low rounded-lg font-semibold">
-                  <span>Telma-AM 40/5mg (Monthly)</span>
-                  <span className="font-bold text-primary">₹269.80</span>
-                </div>
-                <div className="flex justify-between p-2 bg-surface-container-low rounded-lg font-semibold">
-                  <span>Darolac Probiotics (Bi-weekly)</span>
-                  <span className="font-bold text-primary">₹106.40</span>
-                </div>
+                {wishlist.filter((item) => item.product.isRxRequired).slice(0, 2).map((item) => (
+                  <div key={item.product.id} className="flex justify-between p-2 bg-surface-container-low rounded-lg font-semibold">
+                    <span className="truncate pr-2">{item.product.name}</span>
+                    <span className="font-bold text-primary">₹{item.product.price.toFixed(2)}</span>
+                  </div>
+                ))}
+                {!rxCount && <p className="text-on-surface-variant">Prescription items you save can be configured for refill here.</p>}
               </div>
               <button
                 type="button"
@@ -374,7 +399,7 @@ export const WishlistPage: React.FC = () => {
             Frequently Paired Health Complements
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {[products[1], products[6], products[10], products[23]].filter(Boolean).map(item => (
+            {products.filter((product) => product.inStock && !wishlist.some((saved) => saved.product.id === product.id)).slice(0, 4).map(item => (
               <div key={item.id} className="bg-surface-container-lowest p-3.5 rounded-2xl shadow-sm border border-outline-variant/30 flex flex-col justify-between">
                 <div className="w-full h-28 bg-surface-container-low rounded-xl p-2 flex items-center justify-center mb-2">
                   <img src={item.primaryImage} alt={item.name} className="max-h-full max-w-full object-contain mix-blend-multiply" />

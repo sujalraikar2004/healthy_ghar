@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { api, mapProduct } from '../lib/api';
 import { useApp } from '../store/AppContext';
 import { PrescriptionUploadModal } from '../components/PrescriptionUploadModal';
 import { ProductVariant } from '../types';
@@ -15,8 +16,62 @@ export const ProductDetailPage: React.FC = () => {
     activePincode
   } = useApp();
 
-  const productSlug = pageParams?.slug || 'augmentin-625-duo-tablet';
-  const product = products.find(p => p.slug === productSlug) || products[0];
+  const productSlug = pageParams?.slug;
+  const [loadedProduct, setLoadedProduct] = useState<ReturnType<typeof mapProduct> | undefined>();
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
+  const [isZooming, setIsZooming] = useState(false);
+  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
+  const imageContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    setLoadedProduct(undefined);
+    if (!productSlug) return () => { active = false; };
+    void api.product(productSlug).then((remoteProduct) => {
+      if (active) setLoadedProduct(mapProduct(remoteProduct));
+    }).catch(() => {
+      // The catalogue cache remains a useful fallback when the detail endpoint is unavailable.
+    });
+    return () => { active = false; };
+  }, [productSlug]);
+
+  const product = loadedProduct || (productSlug ? products.find(p => p.slug === productSlug) : undefined);
+
+  // A product without backend ProductVariant records is sold as its base pack.
+  const fallbackVariant: ProductVariant = product ? { id: '', name: product.packSize || 'Standard pack', packSize: product.packSize || '', tabletsCount: 0, mrp: product.mrp, price: product.price, discountPercent: product.discountPercent, sku: '', inStock: product.inStock } : { id: '', name: 'Standard pack', packSize: '', tabletsCount: 0, mrp: 0, price: 0, discountPercent: 0, sku: '', inStock: false };
+  const variants = product?.variants?.length ? product.variants : [fallbackVariant];
+  const rootVariants = variants.filter((variant) => !variant.parentVariantId || !variants.some((parent) => parent.id === variant.parentVariantId));
+  const [selectedRootId, setSelectedRootId] = useState('');
+
+  const descendantsOf = (parentId: string): ProductVariant[] => {
+    const children = variants.filter((variant) => variant.parentVariantId === parentId);
+    return children.flatMap((child) => [child, ...descendantsOf(child.id)]);
+  };
+  const groupsForVariant = (variant: ProductVariant): Array<{ name: string; value: string }> => {
+    const parent = variant.parentVariantId ? variants.find((candidate) => candidate.id === variant.parentVariantId) : undefined;
+    const inherited = parent ? groupsForVariant(parent) : [];
+    const merged = new Map(inherited.map((group) => [group.name, group.value]));
+    (variant.variantGroups || []).forEach((group) => merged.set(group.name, group.value));
+    return [...merged.entries()].map(([name, value]) => ({ name, value }));
+  };
+  const selectedRoot = rootVariants.find((variant) => variant.id === selectedRootId);
+  const selectedBranch = selectedRoot ? [selectedRoot, ...descendantsOf(selectedRoot.id)] : [];
+  const rootDimensionNames = Array.from(new Set(rootVariants.flatMap((variant) => (variant.variantGroups || []).map((group) => group.name))));
+  const childBranch = selectedRoot ? descendantsOf(selectedRoot.id) : [];
+  const childDimensionNames = Array.from(new Set(childBranch.flatMap((variant) => (variant.variantGroups || []).map((group) => group.name))));
+  const variantDimensions = [...rootDimensionNames, ...childDimensionNames.filter((name) => !rootDimensionNames.includes(name))]
+    .map((name) => {
+      const source = rootDimensionNames.includes(name) ? rootVariants : childBranch;
+      return { name, options: Array.from(new Set(source.flatMap((variant) => (variant.variantGroups || []).filter((group) => group.name === name).map((group) => group.value)))) };
+    });
+
+  useEffect(() => {
+    setSelectedRootId('');
+    setSelectedOptions({});
+    setSelectedPackOption(0);
+  // The slug is the stable reset boundary; variants are refreshed by the detail request.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productSlug, loadedProduct]);
 
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedPackOption, setSelectedPackOption] = useState<number>(0);
@@ -26,10 +81,15 @@ export const ProductDetailPage: React.FC = () => {
   const [expandedFaq, setExpandedFaq] = useState<string | null>('faq1');
   const [isRxModalOpen, setIsRxModalOpen] = useState(false);
 
-  // Amazon-style Image Magnification Zoom state
-  const [isZooming, setIsZooming] = useState(false);
-  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
-  const imageContainerRef = useRef<HTMLDivElement>(null);
+  if (!product) {
+    return (
+      <div className="max-w-3xl mx-auto w-full px-4 py-20 text-center">
+        <h1 className="font-headline-md text-2xl font-bold text-on-surface">Product unavailable</h1>
+        <p className="text-on-surface-variant mt-2">This product could not be found in the current catalogue.</p>
+        <button type="button" onClick={() => navigateTo('all-medicines')} className="mt-6 bg-primary text-on-primary px-5 py-2.5 rounded-xl font-bold">Browse products</button>
+      </div>
+    );
+  }
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!imageContainerRef.current) return;
@@ -39,16 +99,42 @@ export const ProductDetailPage: React.FC = () => {
     setZoomPos({ x, y });
   };
 
-  const variants = product.variants || [
-    { id: 'v1', name: '1 Strip (10 Tabs)', packSize: '1 Strip', tabletsCount: 10, mrp: product.mrp, price: product.price, discountPercent: product.discountPercent, sku: 'SKU-1', inStock: true },
-    { id: 'v2', name: '2 Strips (20 Tabs)', packSize: '2 Strips', tabletsCount: 20, mrp: product.mrp * 2, price: Math.round(product.price * 2 * 0.95), discountPercent: product.discountPercent + 5, sku: 'SKU-2', inStock: true },
-    { id: 'v3', name: '3 Strips (30 Tabs)', packSize: '3 Strips', tabletsCount: 30, mrp: product.mrp * 3, price: Math.round(product.price * 3 * 0.90), discountPercent: product.discountPercent + 8, sku: 'SKU-3', inStock: true }
-  ];
-
-  const currentVariant = variants[selectedPackOption] || variants[0];
+  const matchingSelectedVariant = Object.keys(selectedOptions).length
+    ? selectedBranch.find((variant) => Object.entries(selectedOptions).every(([name, value]) => groupsForVariant(variant).some((group) => group.name === name && group.value === value)))
+    : undefined;
+  const currentVariant = matchingSelectedVariant || selectedRoot || fallbackVariant;
   const unitPrice = currentVariant.price;
   const totalPrice = unitPrice * quantity;
   const wish = isWishlisted(product.id);
+  const selectVariantOption = (dimension: string, value: string) => {
+    if (rootDimensionNames.includes(dimension)) {
+      const nextRoot = rootVariants.find((variant) => (variant.variantGroups || []).some((group) => group.name === dimension && group.value === value));
+      if (!nextRoot) return;
+      setSelectedRootId(nextRoot.id);
+      setSelectedOptions(Object.fromEntries((nextRoot.variantGroups || []).map((group) => [group.name, group.value])));
+      setSelectedPackOption(variants.findIndex((variant) => variant.id === nextRoot.id));
+      setSelectedImageIndex(0);
+      return;
+    }
+    const nextOptions = { ...selectedOptions, [dimension]: value };
+    const matchingIndex = selectedBranch.findIndex((variant) => groupsForVariant(variant).some((group) => group.name === dimension && group.value === value) && Object.entries(nextOptions).every(([name, selectedValue]) => groupsForVariant(variant).some((group) => group.name === name && group.value === selectedValue)));
+    const fallbackIndex = selectedBranch.findIndex((variant) => groupsForVariant(variant).some((group) => group.name === dimension && group.value === value));
+    const nextIndex = matchingIndex >= 0 ? matchingIndex : fallbackIndex;
+    if (nextIndex < 0) return;
+    const selectedVariant = selectedBranch[nextIndex];
+    setSelectedOptions(Object.fromEntries(groupsForVariant(selectedVariant).map((group) => [group.name, group.value])));
+    setSelectedPackOption(nextIndex);
+    setSelectedImageIndex(0);
+  };
+  const currentVariantImages = currentVariant.images?.length ? currentVariant.images : product.images;
+  const currentDetails = currentVariant.productDetails || {};
+  const currentDisplayName = currentDetails.name || product.name;
+  const currentManufacturer = currentDetails.manufacturer || product.manufacturer;
+  const currentComposition = currentDetails.composition || product.saltComposition;
+  const currentDescription = currentDetails.description || currentDetails.shortDescription || product.description;
+  const currentIsRxRequired = currentDetails.requiresPrescription ?? product.isRxRequired;
+  const currentSchedule = currentDetails.scheduleClass || product.scheduleType;
+  const currentStorageInstructions = currentDetails.storageInstructions || product.storageAdvice || 'Store below 25°C in original moisture-barrier blister. Protect from direct heat, sunlight, and moisture.';
 
   const handleAddToCartClick = () => {
     addToCart(product, quantity, currentVariant, autoRefill);
@@ -70,10 +156,13 @@ export const ProductDetailPage: React.FC = () => {
   };
 
   const addFrequentlyBoughtBundle = () => {
-    // Add Augmentin, Darolac, Pan 40, Electral
-    const itemsToAdd = [products[0], products[16], products[7], products[17]].filter(Boolean);
-    itemsToAdd.forEach(item => addToCart(item, 1));
-    showToast('Complete Antibiotic Recovery Bundle (4 items) added to cart!');
+    const itemsToAdd = products.filter((item) => item.id !== product.id && item.inStock).slice(0, 3);
+    if (!itemsToAdd.length) {
+      showToast('No related in-stock products are available for this bundle.', 'info');
+      return;
+    }
+    [product, ...itemsToAdd].forEach((item) => addToCart(item, 1));
+    showToast(`${itemsToAdd.length + 1} catalogue products added to cart.`);
   };
 
   return (
@@ -92,7 +181,7 @@ export const ProductDetailPage: React.FC = () => {
             </button>
             <span className="text-outline">/</span>
             <span className="text-on-surface font-bold truncate max-w-[240px] md:max-w-none">
-              {product.name}
+                  {currentDisplayName}
             </span>
           </nav>
 
@@ -118,9 +207,9 @@ export const ProductDetailPage: React.FC = () => {
             <div className="relative bg-surface-container-lowest rounded-2xl p-6 shadow-sm overflow-hidden flex flex-col items-center justify-center min-h-[380px] border border-outline-variant/30">
               {/* Badges overlay */}
               <div className="absolute top-4 left-4 flex flex-col gap-1.5 z-10">
-                {product.isRxRequired && (
+                {currentIsRxRequired && (
                   <span className="bg-error text-on-error font-badge-xs text-[10px] px-2.5 py-1 rounded shadow-sm tracking-wider uppercase font-bold flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[13px]">warning</span> Schedule {product.scheduleType} Rx
+                    <span className="material-symbols-outlined text-[13px]">warning</span> Schedule {currentSchedule} Rx
                   </span>
                 )}
                 <span className="bg-primary text-on-primary font-badge-xs text-[10px] px-2.5 py-1 rounded shadow-sm tracking-wider uppercase font-bold flex items-center gap-1">
@@ -168,7 +257,7 @@ export const ProductDetailPage: React.FC = () => {
                 className="w-full aspect-square max-h-[370px] flex items-center justify-center p-2 sm:p-4 relative overflow-hidden cursor-crosshair group select-none rounded-xl"
               >
                 <img
-                  src={product.images[selectedImageIndex] || product.primaryImage}
+                  src={currentVariantImages[selectedImageIndex] || currentVariantImages[0] || product.primaryImage}
                   alt={product.name}
                   style={{
                     transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
@@ -198,14 +287,15 @@ export const ProductDetailPage: React.FC = () => {
                   Alu-Alu Moisture Proof Blister
                 </span>
                 <span className="text-outline uppercase font-mono">
-                  Batch: {product.batchNumber || 'AGT24088'} • Exp: {product.expiryDate || 'Nov 2026'}
+                  {product.batchNumber ? `Batch: ${product.batchNumber}` : 'Batch assigned during fulfilment'}
+                  {product.expiryDate ? ` • Exp: ${product.expiryDate}` : ''}
                 </span>
               </div>
             </div>
 
             {/* Thumbnail Gallery Strip */}
             <div className="grid grid-cols-4 gap-3">
-              {(product.images.length > 0 ? product.images : [product.primaryImage]).map((img, idx) => (
+              {(currentVariantImages.length > 0 ? currentVariantImages : [product.primaryImage]).map((img, idx) => (
                 <button
                   key={idx}
                   type="button"
@@ -263,9 +353,9 @@ export const ProductDetailPage: React.FC = () => {
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="bg-secondary-container text-on-secondary-container font-label-sm text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full font-bold">
-                  {product.manufacturer}
+                  {currentManufacturer}
                 </span>
-                {product.isRxRequired && (
+                {currentIsRxRequired && (
                   <span className="bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full flex items-center gap-1 font-bold">
                     <span className="material-symbols-outlined text-[13px]">receipt_long</span> Rx Prescription Mandatory
                   </span>
@@ -273,7 +363,7 @@ export const ProductDetailPage: React.FC = () => {
               </div>
 
               <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">
-                {product.name}
+                {currentDisplayName}
               </h1>
 
               {/* Chemical Formula Callout */}
@@ -283,7 +373,7 @@ export const ProductDetailPage: React.FC = () => {
                     Active Salt Chemical Formula
                   </p>
                   <p className="font-label-md text-on-surface text-[15px] font-bold mt-0.5">
-                    {product.saltComposition}
+                    {currentComposition}
                   </p>
                 </div>
                 <span className="text-[11px] text-primary font-bold bg-primary/10 px-2.5 py-1 rounded-lg self-start sm:self-auto uppercase">
@@ -303,9 +393,24 @@ export const ProductDetailPage: React.FC = () => {
                 <span className="text-outline">|</span>
                 <span className="text-on-surface-variant flex items-center gap-1 text-[13px]">
                   <span className="material-symbols-outlined text-[18px] text-secondary">medication</span>
-                  {product.packSize}
+                  {currentVariant.packSize || product.packSize}
                 </span>
               </div>
+              {(currentDetails.dosageForm || currentDetails.strength || currentDetails.unit || Object.keys(currentDetails.specifications || {}).length > 0) && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
+                  {[
+                    ['Dosage form', currentDetails.dosageForm],
+                    ['Strength', currentDetails.strength],
+                    ['Unit', currentDetails.unit],
+                    ...Object.entries(currentDetails.specifications || {}).slice(0, 5),
+                  ].filter(([, value]) => value).map(([label, value]) => (
+                    <div key={label} className="rounded-lg bg-surface-container-low px-3 py-2">
+                      <span className="block text-[10px] uppercase tracking-wide text-on-surface-variant font-bold">{label}</span>
+                      <span className="block text-[12px] text-on-surface font-semibold mt-0.5">{value}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Pricing & Savings Banner */}
@@ -324,11 +429,11 @@ export const ProductDetailPage: React.FC = () => {
 
               <p className="text-body-sm text-on-surface-variant text-[12px]">
                 Inclusive of all GST &amp; Drug Levies • Effective cost{' '}
-                <strong className="text-on-surface">₹{(unitPrice / currentVariant.tabletsCount).toFixed(2)} / dose</strong>
+                <strong className="text-on-surface">₹{(unitPrice / Math.max(1, currentVariant.tabletsCount || 1)).toFixed(2)} / dose</strong>
               </p>
 
               {/* Rx Prescription Warning Card */}
-              {product.isRxRequired && (
+              {currentIsRxRequired && (
                 <div className="bg-amber-50 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-1 border border-amber-200">
                   <div className="flex items-start gap-3">
                     <div className="p-2 bg-amber-100 text-amber-900 rounded-lg shrink-0 mt-0.5">
@@ -336,7 +441,7 @@ export const ProductDetailPage: React.FC = () => {
                     </div>
                     <div>
                       <h4 className="font-label-md text-amber-950 font-bold text-[14px]">
-                        Schedule {product.scheduleType} Prescription Drug
+                        Schedule {currentSchedule} Prescription Drug
                       </h4>
                       <p className="text-body-sm text-amber-900 mt-0.5 leading-snug text-[12px]">
                         Indian law requires a valid doctor's prescription before our registered pharmacist can dispense this medication.
@@ -374,14 +479,37 @@ export const ProductDetailPage: React.FC = () => {
                 </span>
               </label>
 
+              {variantDimensions.map((dimension) => (
+                <div key={dimension.name} className="space-y-2">
+                  <div className="text-[13px] font-bold text-on-surface">Select {dimension.name}</div>
+                  <div className="flex flex-wrap gap-2">
+                    {dimension.options.map((option) => {
+                      const selected = groupsForVariant(currentVariant).some((group) => group.name === dimension.name && group.value === option);
+                      const optionSource = rootDimensionNames.includes(dimension.name) ? rootVariants : childBranch;
+                      const available = optionSource.some((variant) => (variant.variantGroups || []).some((group) => group.name === dimension.name && group.value === option) && (variant.variantGroups || []).every((group) => group.name === dimension.name || !selectedOptions[group.name] || selectedOptions[group.name] === group.value));
+                      return <button key={option} type="button" disabled={!available} onClick={() => selectVariantOption(dimension.name, option)} className={`px-3 py-2 rounded-lg border text-[12px] font-bold ${selected ? 'border-primary bg-primary text-on-primary' : available ? 'border-outline-variant/40 text-on-surface hover:border-primary' : 'border-outline-variant/20 text-outline cursor-not-allowed opacity-50'}`}>{option}</button>;
+                    })}
+                  </div>
+                </div>
+              ))}
+
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {variants.map((v, idx) => (
+                {rootVariants.map((v, idx) => (
                   <button
                     key={v.id}
                     type="button"
-                    onClick={() => setSelectedPackOption(idx)}
+                    onClick={() => {
+                      const rootGroup = (v.variantGroups || [])[0];
+                      if (rootGroup) selectVariantOption(rootGroup.name, rootGroup.value);
+                      else {
+                        setSelectedRootId(v.id);
+                        setSelectedPackOption(variants.findIndex((variant) => variant.id === v.id));
+                        setSelectedOptions(Object.fromEntries((v.variantGroups || []).map((group) => [group.name, group.value])));
+                        setSelectedImageIndex(0);
+                      }
+                    }}
                     className={`relative text-left p-3.5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow transition-all border ${
-                      selectedPackOption === idx
+                      selectedRoot?.id === v.id
                         ? 'ring-2 ring-primary border-primary bg-primary-fixed/10'
                         : 'border-outline-variant/30 hover:border-primary'
                     }`}
@@ -492,12 +620,12 @@ export const ProductDetailPage: React.FC = () => {
                 <div className="relative flex-1">
                   <input
                     type="text"
-                    defaultValue="400018"
+                    value={activePincode}
                     readOnly
                     className="w-full h-10 px-3 bg-surface-container-low rounded-lg text-body-md text-on-surface font-label-md outline-none text-[13px]"
                   />
                   <span
-                    onClick={() => showToast('Delivery verified for Mumbai 400018')}
+                    onClick={() => showToast(activePincode ? `Delivery availability checked for ${activePincode}` : 'Add a delivery pincode first', activePincode ? 'success' : 'info')}
                     className="absolute right-3 top-2.5 text-primary text-body-sm font-label-sm cursor-pointer font-bold"
                   >
                     Verified
@@ -533,7 +661,7 @@ export const ProductDetailPage: React.FC = () => {
                   Save up to 41% on Bio-Equivalent Generic Molecules
                 </h2>
                 <p className="text-body-md text-on-surface-variant max-w-3xl mt-1 text-[14px]">
-                  Same active ingredients <strong className="text-on-surface">({product.saltComposition})</strong> with identical therapeutic efficacy, bioavailability, and CDSCO regulatory clearance.
+                    Same active ingredients <strong className="text-on-surface">({currentComposition})</strong> with identical therapeutic efficacy, bioavailability, and CDSCO regulatory clearance.
                 </p>
               </div>
               <span className="text-primary font-bold text-[12px] bg-surface-container-lowest px-3 py-1.5 rounded-xl shadow-sm border border-outline-variant/30 flex items-center gap-1">
@@ -549,12 +677,12 @@ export const ProductDetailPage: React.FC = () => {
                   Currently Viewing
                 </div>
                 <div className="flex flex-col gap-2 pt-2">
-                  <span className="text-[11px] font-label-sm text-secondary uppercase font-bold">{product.manufacturer}</span>
-                  <h3 className="font-title-md text-title-md text-on-surface font-bold text-[15px]">{product.name}</h3>
-                  <p className="text-[12px] text-on-surface-variant">{product.packSize}</p>
+                  <span className="text-[11px] font-label-sm text-secondary uppercase font-bold">{currentManufacturer}</span>
+                  <h3 className="font-title-md text-title-md text-on-surface font-bold text-[15px]">{currentDisplayName}</h3>
+                  <p className="text-[12px] text-on-surface-variant">{currentVariant.packSize || product.packSize}</p>
                   <div className="mt-2">
-                    <span className="text-headline-sm font-bold text-on-surface text-[18px]">₹{product.price.toFixed(2)}</span>
-                    <span className="block text-[11px] text-outline mt-0.5 line-through">MRP: ₹{product.mrp.toFixed(2)}</span>
+                    <span className="text-headline-sm font-bold text-on-surface text-[18px]">₹{unitPrice.toFixed(2)}</span>
+                    <span className="block text-[11px] text-outline mt-0.5 line-through">MRP: ₹{currentVariant.mrp.toFixed(2)}</span>
                   </div>
                 </div>
                 <div className="mt-4 pt-3 text-center">
@@ -665,10 +793,10 @@ export const ProductDetailPage: React.FC = () => {
               <div className="flex flex-col gap-6">
                 <div>
                   <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2 font-bold">
-                    Therapeutic Indications for {product.name}
+                    Therapeutic Indications for {currentDisplayName}
                   </h3>
                   <p className="text-body-md text-on-surface-variant leading-relaxed text-[14px]">
-                    {product.description}
+                    {currentDescription}
                   </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -723,7 +851,7 @@ export const ProductDetailPage: React.FC = () => {
                     Dosage &amp; Proper Administration
                   </h3>
                   <p className="text-body-md text-on-surface-variant text-[14px]">
-                    {product.dosageInstructions || 'Take strictly with food or light snack twice daily to optimize clavulanic absorption and avoid nausea.'}
+                    {currentDetails.usageInformation || product.dosageInstructions || 'Take strictly with food or light snack twice daily to optimize clavulanic absorption and avoid nausea.'}
                   </p>
                 </div>
               </div>
@@ -735,6 +863,7 @@ export const ProductDetailPage: React.FC = () => {
                   <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2 font-bold">
                     Adverse Reactions &amp; Side Effects
                   </h3>
+                  {currentDetails.sideEffectsInformation && <p className="text-body-md text-on-surface-variant text-[14px] mb-3">{currentDetails.sideEffectsInformation}</p>}
                   <ul className="list-disc list-inside space-y-1.5 text-body-sm text-on-surface-variant text-[13px]">
                     <li>Mild loose stools or nausea (mitigated when taken with meals)</li>
                     <li>Vaginal or oral thrush due to microbiome alteration</li>
@@ -750,6 +879,11 @@ export const ProductDetailPage: React.FC = () => {
                   <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2 font-bold">
                     Safety Warnings &amp; Precautions
                   </h3>
+                  {currentDetails.warnings?.length ? (
+                    <ul className="list-disc list-inside space-y-1.5 text-body-sm text-on-surface-variant text-[13px] mb-3">
+                      {currentDetails.warnings.map((warning) => <li key={warning}>{warning}</li>)}
+                    </ul>
+                  ) : null}
                   <ul className="list-disc list-inside space-y-1.5 text-body-sm text-on-surface-variant text-[13px]">
                     <li>Strictly contraindicated if allergic to penicillins or cephalosporins.</li>
                     <li>Avoid alcohol intake during antibiotic course.</li>
@@ -766,7 +900,7 @@ export const ProductDetailPage: React.FC = () => {
                     Storage &amp; Disposal Guidelines
                   </h3>
                   <p className="text-body-md text-on-surface-variant text-[14px]">
-                    {product.storageAdvice || 'Store below 25°C in original moisture-barrier blister. Protect from direct heat, sunlight, and moisture.'}
+                    {currentStorageInstructions}
                   </p>
                 </div>
               </div>
@@ -776,7 +910,7 @@ export const ProductDetailPage: React.FC = () => {
       </section>
 
       {/* Frequently Bought Together Bundle */}
-      <section className="w-full bg-surface-container-low py-12 px-4 sm:px-6 border-y border-outline-variant/20">
+      {products.filter((item) => item.id !== product.id && item.inStock).length > 0 && <section className="w-full bg-surface-container-low py-12 px-4 sm:px-6 border-y border-outline-variant/20">
         <div className="max-w-7xl mx-auto flex flex-col gap-6">
           <div>
             <span className="font-label-sm text-[12px] text-primary uppercase tracking-widest font-bold">
@@ -792,43 +926,18 @@ export const ProductDetailPage: React.FC = () => {
 
           <div className="bg-surface-container-lowest rounded-2xl p-6 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-6 border border-outline-variant/30">
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 flex-1">
-              <div className="flex flex-col items-center text-center w-36">
-                <div className="w-20 h-20 bg-surface-container-low rounded-xl p-2 flex items-center justify-center">
-                  <img src={products[0].primaryImage} alt="Augmentin 625" className="max-h-full max-w-full object-contain" />
-                </div>
-                <p className="font-label-sm text-on-surface mt-2 truncate w-full font-bold text-[12px]">Augmentin 625</p>
-                <p className="text-body-sm font-bold text-primary">₹178.80</p>
-              </div>
-
-              <span className="material-symbols-outlined text-outline text-[24px]">add</span>
-
-              <div className="flex flex-col items-center text-center w-36">
-                <div className="w-20 h-20 bg-surface-container-low rounded-xl p-2 flex items-center justify-center">
-                  <img src={products[16].primaryImage} alt="Darolac Probiotics" className="max-h-full max-w-full object-contain" />
-                </div>
-                <p className="font-label-sm text-on-surface mt-2 truncate w-full font-bold text-[12px]">Darolac Probiotics</p>
-                <p className="text-body-sm font-bold text-primary">₹112.00</p>
-              </div>
-
-              <span className="material-symbols-outlined text-outline text-[24px]">add</span>
-
-              <div className="flex flex-col items-center text-center w-36">
-                <div className="w-20 h-20 bg-surface-container-low rounded-xl p-2 flex items-center justify-center">
-                  <img src={products[7].primaryImage} alt="Pan 40" className="max-h-full max-w-full object-contain" />
-                </div>
-                <p className="font-label-sm text-on-surface mt-2 truncate w-full font-bold text-[12px]">Pan 40 Tablet</p>
-                <p className="text-body-sm font-bold text-primary">₹95.00</p>
-              </div>
-
-              <span className="material-symbols-outlined text-outline text-[24px]">add</span>
-
-              <div className="flex flex-col items-center text-center w-36">
-                <div className="w-20 h-20 bg-surface-container-low rounded-xl p-2 flex items-center justify-center">
-                  <img src={products[17].primaryImage} alt="Electral ORS" className="max-h-full max-w-full object-contain" />
-                </div>
-                <p className="font-label-sm text-on-surface mt-2 truncate w-full font-bold text-[12px]">Electral ORS</p>
-                <p className="text-body-sm font-bold text-primary">₹88.00</p>
-              </div>
+              {[product, ...products.filter((item) => item.id !== product.id && item.inStock).slice(0, 3)].map((item, index, bundle) => (
+                <React.Fragment key={item.id}>
+                  <div className="flex flex-col items-center text-center w-36">
+                    <div className="w-20 h-20 bg-surface-container-low rounded-xl p-2 flex items-center justify-center">
+                      <img src={item.primaryImage} alt={item.name} className="max-h-full max-w-full object-contain" />
+                    </div>
+                    <p className="font-label-sm text-on-surface mt-2 truncate w-full font-bold text-[12px]">{item.name}</p>
+                    <p className="text-body-sm font-bold text-primary">₹{item.price.toFixed(2)}</p>
+                  </div>
+                  {index < bundle.length - 1 && <span className="material-symbols-outlined text-outline text-[24px]">add</span>}
+                </React.Fragment>
+              ))}
             </div>
 
             <div className="bg-surface-container-low p-5 rounded-2xl flex flex-col gap-3 min-w-[260px] text-center lg:text-left border border-outline-variant/30">
@@ -837,12 +946,8 @@ export const ProductDetailPage: React.FC = () => {
                   Combined Recovery Bundle
                 </span>
                 <div className="flex items-baseline gap-2 justify-center lg:justify-start">
-                  <span className="font-headline-sm text-headline-sm font-bold text-primary text-[24px]">₹399.00</span>
-                  <span className="text-body-sm text-outline line-through text-[14px]">₹473.80</span>
+                  <span className="font-headline-sm text-headline-sm font-bold text-primary text-[24px]">₹{[product, ...products.filter((item) => item.id !== product.id && item.inStock).slice(0, 3)].reduce((sum, item) => sum + item.price, 0).toFixed(2)}</span>
                 </div>
-                <span className="text-emerald-700 font-label-sm text-[12px] font-bold">
-                  Includes Special 15% Kit Discount
-                </span>
               </div>
               <button
                 type="button"
@@ -855,12 +960,12 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* FAQs Accordion */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 w-full">
         <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold mb-4">
-          Frequently Asked Questions on {product.name}
+          Frequently Asked Questions on {currentDisplayName}
         </h3>
         <div className="space-y-3">
           {[
@@ -897,7 +1002,7 @@ export const ProductDetailPage: React.FC = () => {
             <img src={product.primaryImage} alt={product.name} className="w-10 h-10 object-contain rounded-lg bg-surface-container-low p-1 hidden sm:block shrink-0" />
             <div className="min-w-0">
               <p className="font-label-md text-on-surface text-[14px] leading-tight font-bold truncate">
-                {product.name}
+                {currentDisplayName}
               </p>
               <p className="text-[12px] text-on-surface-variant truncate">
                 <span className="text-primary font-bold">₹{unitPrice.toFixed(2)}</span> • {currentVariant.name}

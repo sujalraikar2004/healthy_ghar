@@ -8,12 +8,12 @@ export const Navbar: React.FC = () => {
     cart,
     wishlist,
     user,
+    isAuthenticated,
     activePage,
     navigateTo,
     setIsCartDrawerOpen,
     activePincode,
     products,
-    switchUserRole,
     searchQuery,
     setSearchQuery,
     showToast
@@ -315,20 +315,20 @@ export const Navbar: React.FC = () => {
             {/* My Orders Button */}
             <button
               type="button"
-              onClick={() => navigateTo('my-orders')}
+              onClick={() => navigateTo(isAuthenticated ? 'my-orders' : 'auth')}
               className={`hidden md:flex flex-col items-center transition-colors text-body-sm relative ${
                 activePage === 'my-orders' ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-primary'
               }`}
             >
               <span className="material-symbols-outlined text-[20px]">local_shipping</span>
               <span className="text-[11px]">My Orders</span>
-              <span className="absolute -top-1 right-2 w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+              {isAuthenticated && <span className="absolute -top-1 right-2 w-2 h-2 rounded-full bg-primary animate-pulse"></span>}
             </button>
 
             {/* Wishlist Button */}
             <button
               type="button"
-              onClick={() => navigateTo('wishlist')}
+              onClick={() => navigateTo(isAuthenticated ? 'wishlist' : 'auth')}
               className={`flex flex-col items-center transition-colors text-body-sm relative ${
                 activePage === 'wishlist' ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-primary'
               }`}
@@ -354,25 +354,24 @@ export const Navbar: React.FC = () => {
             <div className="relative" ref={accountMenuRef}>
               <button
                 type="button"
-                onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
+                onClick={() => isAuthenticated ? setIsAccountMenuOpen(!isAccountMenuOpen) : navigateTo('auth')}
                 className="flex items-center gap-2 pl-2 border-l border-outline-variant/40 hover:opacity-90 transition-opacity"
               >
-                <img
-                  src={user.avatar}
-                  alt={user.name}
-                  className="w-8 h-8 rounded-full object-cover ring-2 ring-primary/20"
-                />
-                <div className="hidden sm:block text-left leading-none">
-                  <span className="text-[10px] text-on-surface-variant font-medium">
-                    Namaste,
-                  </span>
-                  <p className="font-label-sm text-on-surface font-bold truncate max-w-[100px]">
-                    {user.name.split(' ')[0]}
-                  </p>
-                </div>
-                <span className="material-symbols-outlined text-on-surface-variant text-[16px] hidden sm:block">
-                  expand_more
-                </span>
+                {isAuthenticated ? (
+                  <>
+                    {user.avatar ? <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full object-cover ring-2 ring-primary/20" /> : <span className="material-symbols-outlined text-primary text-[28px]">account_circle</span>}
+                    <div className="hidden sm:block text-left leading-none">
+                      <span className="text-[10px] text-on-surface-variant font-medium">Namaste,</span>
+                      <p className="font-label-sm text-on-surface font-bold truncate max-w-[100px]">{user.name.split(' ')[0]}</p>
+                    </div>
+                    <span className="material-symbols-outlined text-on-surface-variant text-[16px] hidden sm:block">expand_more</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="material-symbols-outlined text-primary text-[26px]">account_circle</span>
+                    <span className="hidden sm:block text-[12px] font-bold text-on-surface">Sign in</span>
+                  </>
+                )}
               </button>
 
               {isAccountMenuOpen && (
@@ -443,7 +442,7 @@ export const Navbar: React.FC = () => {
                       className="w-full px-4 py-2 text-left hover:bg-surface-container flex items-center gap-2.5 text-error text-[12px] font-label-sm"
                     >
                       <span className="material-symbols-outlined text-[18px]">logout</span>
-                      <span>Sign Out / Switch Demo</span>
+                      <span>Sign Out</span>
                     </button>
                   </div>
                 </div>
@@ -757,7 +756,7 @@ export const Navbar: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => navigateTo('wishlist')}
+              onClick={() => navigateTo(isAuthenticated ? 'wishlist' : 'auth')}
             className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg transition-colors min-w-[56px] relative ${
               activePage === 'wishlist' ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'
             }`}

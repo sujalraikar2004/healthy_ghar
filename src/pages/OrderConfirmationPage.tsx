@@ -4,8 +4,18 @@ import { useApp } from '../store/AppContext';
 export const OrderConfirmationPage: React.FC = () => {
   const { orders, pageParams, navigateTo, showToast } = useApp();
 
-  const orderId = pageParams?.orderId || orders[0]?.id || 'MDC-984218-MH';
+  const orderId = pageParams?.orderId || orders[0]?.id;
   const order = orders.find(o => o.id === orderId) || orders[0];
+
+  if (!order) {
+    return (
+      <div className="max-w-3xl mx-auto w-full px-4 py-20 text-center">
+        <h1 className="font-headline-md text-2xl font-bold text-on-surface">Order not found</h1>
+        <p className="text-on-surface-variant mt-2">We could not find an order for this account.</p>
+        <button type="button" onClick={() => navigateTo('my-orders')} className="mt-6 bg-primary text-on-primary px-5 py-2.5 rounded-xl font-bold">View my orders</button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col w-full pb-16">
@@ -19,13 +29,13 @@ export const OrderConfirmationPage: React.FC = () => {
                 Order Confirmed &amp; Pharmacist Audited
               </span>
               <span className="font-label-sm text-label-sm text-on-surface-variant font-mono font-bold">
-                Order #{order?.id || 'MDC-984218-MH'}
+                Order #{order.id}
               </span>
             </div>
 
             <div className="flex items-center gap-3">
               <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">
-                Arriving Today by 5:30 PM
+                {order.status}
               </h1>
               <span className="relative flex h-3 w-3">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
@@ -35,7 +45,7 @@ export const OrderConfirmationPage: React.FC = () => {
 
             <p className="font-body-md text-body-md text-on-surface-variant flex items-center gap-1.5 text-[14px]">
               <span className="material-symbols-outlined text-[18px] text-primary">schedule</span>
-              Estimated in 38 minutes • Dispatched via Central Cold-Chain Dispensary Hub #04
+              {order.estimatedDelivery || 'Delivery estimate and fulfilment location will appear when the order is dispatched.'}
             </p>
           </div>
 
@@ -50,7 +60,7 @@ export const OrderConfirmationPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => showToast('Prescription Digitally Signed by Dr. Rajesh Iyer (Reg: PH-98214-MH)')}
+              onClick={() => showToast(order.pharmacistName ? `Prescription reviewed by ${order.pharmacistName}.` : 'Prescription review details are not available for this order.')}
               className="flex items-center gap-1.5 bg-surface-container-lowest text-on-surface hover:bg-surface-container px-4 py-2 rounded-xl shadow-sm font-label-sm text-[12px] font-bold transition-all border border-outline-variant/30"
             >
               <span className="material-symbols-outlined text-[18px] text-primary">verified</span>
@@ -90,7 +100,7 @@ export const OrderConfirmationPage: React.FC = () => {
               <span className="font-bold text-[12px]">Delivery Security OTP:</span>
             </div>
             <div className="font-mono text-primary font-bold text-[18px] tracking-widest">
-              {order?.deliveryOtp || '7419'}
+              {order?.deliveryOtp || 'Not available'}
             </div>
             <span className="text-[10px] text-on-surface-variant">Verify thermal seal before sharing</span>
           </div>
@@ -120,23 +130,19 @@ export const OrderConfirmationPage: React.FC = () => {
             <div className="bg-surface-container-low p-4 rounded-xl space-y-1 relative border border-outline-variant/20">
               <div className="flex items-center justify-between">
                 <span className="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-xs">1</span>
-                <span className="text-[10px] text-primary font-bold">COMPLETED 4:48 PM</span>
+                <span className="text-[10px] text-primary font-bold">{order.status}</span>
               </div>
               <p className="font-bold text-on-surface text-[14px]">Order Placed &amp; Paid</p>
-              <p className="text-[12px] text-on-surface-variant">Instant UPI Auth confirmed via NPCI Gateway (Ref #{order?.paymentTxnId.slice(0, 16)}).</p>
+              <p className="text-[12px] text-on-surface-variant">Payment status: {order.paymentStatus}{order.paymentTxnId ? ` (reference ${order.paymentTxnId.slice(0, 16)})` : ''}.</p>
             </div>
 
             <div className="bg-surface-container-low p-4 rounded-xl space-y-1 relative border border-outline-variant/20">
               <div className="flex items-center justify-between">
                 <span className="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-xs">2</span>
-                <span className="text-[10px] text-primary font-bold">AUDITED 4:54 PM</span>
+                <span className="text-[10px] text-primary font-bold">{order.pharmacistName ? 'REVIEWED' : 'PENDING'}</span>
               </div>
               <p className="font-bold text-on-surface text-[14px]">Pharmacist Batch Verification</p>
-              <p className="text-[12px] text-on-surface-variant">Dr. Rajesh Iyer (B.Pharm, Lic: PH-98214-MH) cross-checked dosage &amp; schedule.</p>
-              <div className="pt-1 flex flex-wrap gap-1 text-[10px] font-mono text-primary font-bold">
-                <span className="bg-surface-container px-1.5 py-0.5 rounded">Batch #AGT24088</span>
-                <span className="bg-surface-container px-1.5 py-0.5 rounded">Batch #ALK9102</span>
-              </div>
+              <p className="text-[12px] text-on-surface-variant">Prescription and batch verification details are shown when supplied by the pharmacy workflow.</p>
             </div>
 
             <div className="bg-primary-fixed/20 p-4 rounded-xl space-y-1 relative border border-primary/40 shadow-sm">
@@ -145,7 +151,7 @@ export const OrderConfirmationPage: React.FC = () => {
                 <span className="text-[10px] text-primary font-bold">ACTIVE NOW</span>
               </div>
               <p className="font-bold text-on-surface text-[14px]">Thermal Cold-Chain Pack</p>
-              <p className="text-[12px] text-on-surface-variant">Insulated Polybox sealed with Phase Change Material packs &amp; live BLE sensor.</p>
+              <p className="text-[12px] text-on-surface-variant">Cold-chain telemetry will appear here when this order requires monitored transport.</p>
               <div className="flex items-center gap-1 text-primary text-[11px] font-bold pt-1">
                 <span className="material-symbols-outlined text-[14px]">ac_unit</span>
                 Maintained 2°C – 8°C Zone
@@ -155,7 +161,7 @@ export const OrderConfirmationPage: React.FC = () => {
             <div className="bg-surface-container-low p-4 rounded-xl space-y-1 relative border border-outline-variant/20 opacity-80">
               <div className="flex items-center justify-between">
                 <span className="w-7 h-7 rounded-full bg-surface-container-high text-on-surface font-bold text-xs">4</span>
-                <span className="text-[10px] text-on-surface-variant font-bold">EST. 5:30 PM</span>
+                <span className="text-[10px] text-on-surface-variant font-bold">PENDING</span>
               </div>
               <p className="font-bold text-on-surface text-[14px]">Doorstep Handover</p>
               <p className="text-[12px] text-on-surface-variant">Contactless OTP verification, tamper-evident tape seal inspection at doorstep.</p>
@@ -173,7 +179,7 @@ export const OrderConfirmationPage: React.FC = () => {
                   <span className="material-symbols-outlined text-primary">electric_moped</span>
                   Live Transit Fleet Monitor
                 </h3>
-                <p className="text-[12px] text-on-surface-variant">Dispensary Hub #04 to Worli Sea Face (Express Cold-Chain Route)</p>
+                <p className="text-[12px] text-on-surface-variant">Route and carrier information will appear after dispatch.</p>
               </div>
               <span className="bg-primary text-on-primary text-[11px] font-bold px-3 py-1 rounded-full">
                 1.4 km remaining • Speed: 22 km/h
@@ -203,13 +209,13 @@ export const OrderConfirmationPage: React.FC = () => {
                     <span className="material-symbols-outlined text-[20px]">two_wheeler</span>
                   </div>
                   <div>
-                    <p className="font-bold text-on-surface text-[13px]">{order?.courierName || 'Mahesh Kamble'} • EV Rider</p>
-                    <p className="text-[11px] text-on-surface-variant">Approaching Dr. Annie Besant Road Flyover</p>
+                    <p className="font-bold text-on-surface text-[13px]">{order?.courierName || 'Carrier details pending'}</p>
+                    <p className="text-[11px] text-on-surface-variant">Live location updates will appear when provided by the carrier.</p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => showToast(`Calling rider ${order?.courierName || 'Mahesh'} at ${order?.courierPhone || '+91 98200 48192'}`)}
+                  onClick={() => showToast(order?.courierPhone ? `Calling rider ${order.courierName || 'delivery partner'} at ${order.courierPhone}` : 'Carrier contact details are not available yet.')}
                   className="bg-primary text-on-primary px-3 py-1.5 rounded-lg text-[12px] font-bold flex items-center gap-1 shadow-sm"
                 >
                   <span className="material-symbols-outlined text-[16px]">call</span>
@@ -322,7 +328,7 @@ export const OrderConfirmationPage: React.FC = () => {
                     </p>
                     <div className="flex items-center gap-2 mt-1 text-[10px] font-mono font-bold">
                       <span className="bg-surface-container px-2 py-0.5 rounded text-on-surface">
-                        Batch: {item.product.batchNumber || 'AGT24088'}
+                        {item.product.batchNumber ? `Batch: ${item.product.batchNumber}` : 'Batch assigned during fulfilment'}
                       </span>
                       <span className="bg-secondary-fixed text-primary px-2 py-0.5 rounded">
                         Cold-Chain Protected
@@ -344,7 +350,7 @@ export const OrderConfirmationPage: React.FC = () => {
           <div className="p-4 bg-surface-container-high/60 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
               <span className="font-bold text-on-surface text-[14px]">
-                Total Paid: ₹{order?.totalPayable.toFixed(2) || '670.30'}
+                Total Paid: ₹{order?.totalPayable.toFixed(2)}
               </span>
               <p className="text-[11px] text-on-surface-variant">
                 Paid via {order?.paymentMethod || 'UPI'} • Transaction Ref #{order?.paymentTxnId.slice(0, 20)}
@@ -398,7 +404,7 @@ export const OrderConfirmationPage: React.FC = () => {
               </div>
               <h4 className="font-title-md font-bold text-on-surface">Medication Instructions</h4>
               <p className="text-body-sm text-on-surface-variant text-[12px] leading-relaxed mt-1">
-                Have questions on dietary restrictions or interactions? Speak with Clinical Pharmacologist Dr. Ananya Roy.
+                Have questions on dietary restrictions or interactions? Contact the pharmacy support team for this order.
               </p>
             </div>
             <button

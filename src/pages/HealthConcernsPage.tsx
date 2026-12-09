@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useApp } from '../store/AppContext';
-import { HEALTH_CONCERNS_DATA } from '../data/mockData';
+import type { HealthConcern } from '../types';
 import { PrescriptionUploadModal } from '../components/PrescriptionUploadModal';
+
+const HEALTH_CONCERNS_DATA: HealthConcern[] = [];
 
 export const HealthConcernsPage: React.FC = () => {
   const { navigateTo, showToast } = useApp();

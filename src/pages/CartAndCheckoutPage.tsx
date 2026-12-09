@@ -15,10 +15,14 @@ export const CartAndCheckoutPage: React.FC = () => {
     addresses,
     selectedAddress,
     setSelectedAddress,
+    addAddress,
     selectedDeliverySlot,
     setSelectedDeliverySlot,
     prescriptions,
-    createOrder,
+    checkout,
+    isAuthenticated,
+    user,
+    activePincode,
     navigateTo,
     pageParams,
     showToast
@@ -34,65 +38,114 @@ export const CartAndCheckoutPage: React.FC = () => {
   // Address form modal state
   const [isAddingAddress, setIsAddingAddress] = useState(false);
   const [newAddrTag, setNewAddrTag] = useState<'Home' | 'Office' | 'Parents'>('Home');
-  const [newAddrName, setNewAddrName] = useState('Rajesh V. Sharma');
-  const [newAddrPhone, setNewAddrPhone] = useState('+91 98201 44921');
+  const [newAddrName, setNewAddrName] = useState(user.name);
+  const [newAddrPhone, setNewAddrPhone] = useState(user.phone);
+  const [newAddrAlternatePhone, setNewAddrAlternatePhone] = useState('');
   const [newAddrFlat, setNewAddrFlat] = useState('');
   const [newAddrStreet, setNewAddrStreet] = useState('');
-  const [newAddrPin, setNewAddrPin] = useState('400018');
+  const [newAddrLandmark, setNewAddrLandmark] = useState('');
+  const [newAddrCity, setNewAddrCity] = useState('');
+  const [newAddrState, setNewAddrState] = useState('');
+  const [newAddrPin, setNewAddrPin] = useState(activePincode);
+  const [newAddrLocation, setNewAddrLocation] = useState<{ latitude: number; longitude: number; accuracy?: number }>();
+  const [isLocating, setIsLocating] = useState(false);
 
   // Pricing calculations
   const totalMrp = cart.reduce((sum, item) => sum + (item.selectedVariant?.mrp || item.product.mrp) * item.quantity, 0);
   const itemsTotal = cart.reduce((sum, item) => sum + (item.selectedVariant?.price || item.product.price) * item.quantity, 0);
   const itemsDiscount = totalMrp - itemsTotal;
   const couponDiscount = appliedCoupon?.discountAmount || (appliedCoupon?.discountPercent ? (itemsTotal * appliedCoupon.discountPercent) / 100 : 0);
-  const carePointsDiscount = 25.00; // CarePass VIP member discount
+  const carePointsDiscount = 0;
   const finalPayable = Math.max(0, itemsTotal - couponDiscount - carePointsDiscount);
 
   const hasRxItems = cart.some(item => item.product.isRxRequired);
 
-  const handleFinalOrder = () => {
+  // The checkout UI uses friendly labels, while the API accepts its enum
+  // values. Keep the conversion at the request boundary so the UI labels
+  // remain unchanged.
+  const backendPaymentMethod = {
+    UPI: 'UPI',
+    Card: 'CARD',
+    Wallet: 'WALLET',
+    NetBanking: 'NET_BANKING',
+    COD: 'COD',
+  } as const;
+
+  const handleFinalOrder = async () => {
     if (!statutoryAck) {
       showToast('Please acknowledge the statutory prescription confirmation', 'error');
       return;
     }
     setIsSubmitting(true);
-    setTimeout(() => {
-      const order = createOrder({
-        totalMrp,
-        totalDiscount: itemsDiscount,
-        totalPayable: finalPayable,
-        paymentMethod
+    if (isAuthenticated) {
+      if (!selectedAddress?.id) {
+        setIsSubmitting(false);
+        setCheckoutStep(2);
+        showToast('Please add or select a delivery address before payment.', 'error');
+        return;
+      }
+      const orderId = await checkout({
+        addressId: selectedAddress.id,
+        paymentMethod: backendPaymentMethod[paymentMethod],
+        couponCode: appliedCoupon?.code,
+        prescriptionId: pageParams?.rxId,
+        notes: `Delivery slot: ${selectedDeliverySlot}`,
       });
       setIsSubmitting(false);
-      try {
-        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-      } catch (e) { console.error(e); }
-      navigateTo('order-confirmation', { orderId: order.id });
-    }, 1200);
+      if (orderId) {
+        try { confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } }); } catch (e) { console.error(e); }
+        navigateTo('order-confirmation', { orderId });
+      }
+      return;
+    }
+    setIsSubmitting(false);
+    showToast('Please sign in before checkout.', 'error');
+    navigateTo('auth');
   };
 
-  const handleSaveNewAddress = (e: React.FormEvent) => {
+  const handleSaveNewAddress = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newAddrFlat || !newAddrStreet) {
-      showToast('Please enter complete address details', 'error');
+    if (!newAddrName || !newAddrPhone || !newAddrFlat || !newAddrStreet || !newAddrCity || !newAddrState || !newAddrPin) {
+      showToast('Please enter the complete delivery details', 'error');
       return;
     }
     const newAddr = {
-      id: `addr-${Date.now()}`,
       name: newAddrName,
       phone: newAddrPhone,
+      alternatePhone: newAddrAlternatePhone || undefined,
       tag: newAddrTag,
       flatNo: newAddrFlat,
       street: newAddrStreet,
-      city: 'Mumbai',
-      state: 'Maharashtra',
+      landmark: newAddrLandmark || undefined,
+      city: newAddrCity,
+      state: newAddrState,
       pincode: newAddrPin,
       isDefault: false,
-      isHyperlocalEligible: true
+      isHyperlocalEligible: true,
+      location: newAddrLocation,
     };
-    setSelectedAddress(newAddr);
+    await addAddress(newAddr);
     setIsAddingAddress(false);
-    showToast('Delivery address saved & selected');
+  };
+
+  const captureCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      showToast('Location tracking is not supported by this browser.', 'error');
+      return;
+    }
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setNewAddrLocation({ latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy });
+        setIsLocating(false);
+        showToast(`Location captured${coords.accuracy ? ` within ${Math.round(coords.accuracy)}m` : ''}.`, 'success');
+      },
+      () => {
+        setIsLocating(false);
+        showToast('Unable to access your location. Please allow location permission or enter the address manually.', 'error');
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    );
   };
 
   return (
@@ -219,7 +272,7 @@ export const CartAndCheckoutPage: React.FC = () => {
                               Option A: Verified Prescription
                             </span>
                             <span className="bg-primary-fixed text-on-primary-fixed font-badge-xs text-[10px] px-2 py-0.5 rounded-full font-bold">
-                              Verified ✓
+                              {prescriptions[0] ? 'Verified ✓' : 'Upload required'}
                             </span>
                           </div>
 
@@ -230,14 +283,14 @@ export const CartAndCheckoutPage: React.FC = () => {
                             </div>
                             <div className="min-w-0 flex-1">
                               <p className="font-label-sm font-bold text-on-surface text-[12px] truncate">
-                                {prescriptions[0]?.fileName || 'Dr_Sharma_Prescription_Oct2026.pdf'}
+                                {prescriptions[0]?.fileName || 'No prescription uploaded'}
                               </p>
                               <p className="text-[11px] text-primary font-bold flex items-center gap-1 mt-0.5">
                                 <span className="material-symbols-outlined text-[13px]">auto_awesome</span>
                                 OCR: Verified for Cart Items
                               </p>
                               <p className="text-[10px] text-on-surface-variant">
-                                Reg. No: {prescriptions[0]?.doctorRegNo || 'MCI-49219-MH'}
+                                Reg. No: {prescriptions[0]?.doctorRegNo || 'Not provided'}
                               </p>
                             </div>
                           </div>
@@ -450,7 +503,7 @@ export const CartAndCheckoutPage: React.FC = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {addresses.map((addr) => {
-                      const isSelected = selectedAddress.id === addr.id;
+                      const isSelected = selectedAddress?.id === addr.id;
                       return (
                         <div
                           key={addr.id}
@@ -539,6 +592,16 @@ export const CartAndCheckoutPage: React.FC = () => {
                             required
                           />
                         </div>
+                        <div>
+                          <label className="font-bold block mb-1">Alternate Phone</label>
+                          <input
+                            type="tel"
+                            value={newAddrAlternatePhone}
+                            onChange={e => setNewAddrAlternatePhone(e.target.value)}
+                            placeholder="Optional backup number"
+                            className="w-full bg-surface-container-lowest p-2 rounded-lg outline-none"
+                          />
+                        </div>
                         <div className="sm:col-span-2">
                           <label className="font-bold block mb-1">Flat / House No. / Building</label>
                           <input
@@ -562,6 +625,36 @@ export const CartAndCheckoutPage: React.FC = () => {
                           />
                         </div>
                         <div>
+                          <label className="font-bold block mb-1">Landmark</label>
+                          <input
+                            type="text"
+                            value={newAddrLandmark}
+                            onChange={e => setNewAddrLandmark(e.target.value)}
+                            placeholder="Near school, temple, etc."
+                            className="w-full bg-surface-container-lowest p-2 rounded-lg outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="font-bold block mb-1">City</label>
+                          <input
+                            type="text"
+                            value={newAddrCity}
+                            onChange={e => setNewAddrCity(e.target.value)}
+                            className="w-full bg-surface-container-lowest p-2 rounded-lg outline-none"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="font-bold block mb-1">State</label>
+                          <input
+                            type="text"
+                            value={newAddrState}
+                            onChange={e => setNewAddrState(e.target.value)}
+                            className="w-full bg-surface-container-lowest p-2 rounded-lg outline-none"
+                            required
+                          />
+                        </div>
+                        <div>
                           <label className="font-bold block mb-1">Pincode</label>
                           <input
                             type="text"
@@ -571,6 +664,21 @@ export const CartAndCheckoutPage: React.FC = () => {
                             required
                           />
                         </div>
+                      </div>
+
+                      <div className="rounded-lg border border-primary/20 bg-primary-fixed/20 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="text-[11px] text-on-surface-variant">
+                          <p className="font-bold text-on-surface">Delivery location</p>
+                          <p>{newAddrLocation ? `GPS captured${newAddrLocation.accuracy ? ` (±${Math.round(newAddrLocation.accuracy)}m)` : ''}` : 'Capture your current GPS location for accurate delivery.'}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={captureCurrentLocation}
+                          disabled={isLocating}
+                          className="shrink-0 px-3 py-2 rounded-lg bg-primary text-on-primary text-xs font-bold disabled:opacity-50"
+                        >
+                          {isLocating ? 'Locating…' : newAddrLocation ? 'Refresh location' : 'Use current location'}
+                        </button>
                       </div>
 
                       <div className="flex justify-end gap-2 pt-2">
@@ -630,7 +738,7 @@ export const CartAndCheckoutPage: React.FC = () => {
                               </span>
                             </div>
                             <p className="text-[12px] text-on-surface font-semibold mt-1">
-                              Delivered Today by 5:30 PM • Dispatched from Central Worli Hub (1.8 km)
+                              Delivery timing and dispatch hub will be confirmed after checkout.
                             </p>
                             <p className="text-[11px] text-on-surface-variant">
                               Continuous 2°C - 8°C cold-chain verified by live telemetry logger.
@@ -706,10 +814,10 @@ export const CartAndCheckoutPage: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <p className="font-bold text-on-surface text-[13px] truncate">
-                        Deliver to: {selectedAddress.name} ({selectedAddress.tag})
+                        Deliver to: {selectedAddress?.name || 'No address selected'} ({selectedAddress?.tag || '—'})
                       </p>
                       <p className="text-[11px] text-on-surface-variant truncate">
-                        {selectedAddress.flatNo}, {selectedAddress.street} • {selectedDeliverySlot}
+                        {selectedAddress ? `${selectedAddress.flatNo}, ${selectedAddress.street}` : 'Add a delivery address'} • {selectedDeliverySlot || 'Choose a delivery slot'}
                       </p>
                     </div>
                   </div>
@@ -843,7 +951,7 @@ export const CartAndCheckoutPage: React.FC = () => {
                   <div className="bg-surface-container-low rounded-xl p-3 flex items-center justify-between text-[11px] text-on-surface-variant">
                     <div className="flex items-center gap-2">
                       <span className="material-symbols-outlined text-primary text-[18px]">verified</span>
-                      <span>Audited by Chief Pharmacist Dr. Rajesh Iyer</span>
+                      <span>Prescription review by the licensed pharmacy team</span>
                     </div>
                     <span className="font-mono font-bold text-primary">MH-DISPENSARY-#04</span>
                   </div>

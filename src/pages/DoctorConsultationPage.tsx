@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../store/AppContext';
 
 export const DoctorConsultationPage: React.FC = () => {
-  const { navigateTo, addToCart, products, showToast } = useApp();
+  const { navigateTo, addToCart, products, showToast, user } = useApp();
 
   const [activeTab, setActiveTab] = useState<'rx' | 'vitals' | 'chat'>('rx');
   const [micOn, setMicOn] = useState(true);
@@ -40,9 +40,16 @@ export const DoctorConsultationPage: React.FC = () => {
   };
 
   const handleOrderPrescribedMeds = () => {
-    // Add Azithromycin, Dolo 650, Levocetirizine, Betadine to cart
-    [products[0], products[1], products[14], products[5]].filter(Boolean).forEach(p => addToCart(p, 1));
-    showToast('Prescribed medications added to cart for 2-hour express dispatch!');
+    const prescribedNames = ['Azithromycin', 'Dolo 650', 'Levocetirizine', 'Betadine'];
+    const matchedProducts = prescribedNames
+      .map((name) => products.find((product) => product.name.toLowerCase().includes(name.toLowerCase())))
+      .filter((product): product is typeof products[number] => Boolean(product));
+    if (!matchedProducts.length) {
+      showToast('No matching prescribed products are currently available.');
+      return;
+    }
+    matchedProducts.forEach((product) => addToCart(product, 1));
+    showToast(`${matchedProducts.length} prescribed medication${matchedProducts.length === 1 ? '' : 's'} added to cart.`);
     navigateTo('cart-checkout', { step: 1 });
   };
 
@@ -122,7 +129,7 @@ export const DoctorConsultationPage: React.FC = () => {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute bottom-1 left-2 text-[10px] text-white font-bold bg-black/50 px-1 rounded">
-                  You (Rajesh)
+                  {user.name ? `You (${user.name.split(' ')[0]})` : 'You'}
                 </div>
               </div>
 

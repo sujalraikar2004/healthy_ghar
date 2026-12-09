@@ -30,7 +30,7 @@ export const MyOrdersPage: React.FC = () => {
             <span className="text-on-surface font-bold">My Orders &amp; Dispensing History</span>
           </nav>
           <span className="text-primary font-bold hidden sm:inline">
-            Verified CDSCO Patient Record: #MED-94021
+            Live account order history
           </span>
         </div>
       </section>
@@ -99,16 +99,14 @@ export const MyOrdersPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-on-primary text-[11px] font-bold shadow-sm">
                   <span className="material-symbols-outlined text-[15px] animate-bounce">bolt</span>
-                  ⚡ Out for Delivery • Arriving Today by 5:30 PM
+                  {activeOrder.status}
                 </span>
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary-fixed text-primary text-[11px] font-bold">
                   <span className="material-symbols-outlined text-[15px]">ac_unit</span>
                   4.2°C Cold Chain Protected
                 </span>
               </div>
-              <span className="font-mono text-primary font-bold text-[13px]">
-                OTP: {activeOrder.deliveryOtp}
-              </span>
+              {activeOrder.deliveryOtp && <span className="font-mono text-primary font-bold text-[13px]">OTP: {activeOrder.deliveryOtp}</span>}
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
@@ -133,8 +131,8 @@ export const MyOrdersPage: React.FC = () => {
             {/* Progress Bar */}
             <div className="space-y-1.5">
               <div className="flex justify-between text-[11px] font-bold text-on-surface">
-                <span>Rider: {activeOrder.courierName} ({activeOrder.courierVehicle})</span>
-                <span className="text-primary">1.2 km away from Worli Hub</span>
+                <span>{activeOrder.courierName ? `Rider: ${activeOrder.courierName}${activeOrder.courierVehicle ? ` (${activeOrder.courierVehicle})` : ''}` : 'Delivery partner details pending'}</span>
+                <span className="text-primary">Shipment tracking updates appear when available</span>
               </div>
               <div className="w-full bg-surface-container h-2 rounded-full overflow-hidden">
                 <div className="bg-primary h-full rounded-full w-[78%] transition-all" />

@@ -1077,7 +1077,7 @@ export const HomePage: React.FC = () => {
               </span>
               <div className="mt-3 flex items-center gap-1 text-[10px] text-emerald-200">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Dr. Rajesh Iyer &amp; 4 pharmacists online</span>
+                <span>Licensed pharmacy support available</span>
               </div>
             </div>
           </div>

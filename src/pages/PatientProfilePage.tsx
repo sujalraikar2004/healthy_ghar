@@ -21,7 +21,7 @@ export const PatientProfilePage: React.FC = () => {
   const [name, setName] = useState(user.name);
   const [phone, setPhone] = useState(user.phone);
   const [email, setEmail] = useState(user.email);
-  const [bloodGroup, setBloodGroup] = useState(user.bloodGroup || 'B+');
+  const [bloodGroup, setBloodGroup] = useState(user.bloodGroup || '');
 
   const handleProfileSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,7 +74,7 @@ export const PatientProfilePage: React.FC = () => {
                     {user.name}
                   </h1>
                   <span className="bg-surface-container-high text-on-surface font-label-sm text-[12px] px-2.5 py-0.5 rounded-full font-bold">
-                    Age {user.age || 42} • {user.gender || 'Male'} • Blood: {user.bloodGroup || 'B+'}
+                    {user.age ? `Age ${user.age} • ` : ''}{user.gender || 'Gender not set'} • Blood: {user.bloodGroup || 'Not set'}
                   </span>
                 </div>
 
@@ -89,7 +89,7 @@ export const PatientProfilePage: React.FC = () => {
                   </span>
                   <span className="inline-flex items-center gap-1 bg-secondary-container text-primary font-mono text-[11px] px-2 py-0.5 rounded-full font-bold">
                     <span className="material-symbols-outlined text-[13px]">shield_person</span>
-                    ABHA: {user.abhaId || '91-8201-4492-1084'}
+                    ABHA: {user.abhaId || 'Not linked'}
                   </span>
                 </div>
 
@@ -100,7 +100,7 @@ export const PatientProfilePage: React.FC = () => {
                     <span>• {user.carePoints.toLocaleString()} CarePoints</span>
                   </div>
                   <span className="bg-surface-container-low text-on-surface-variant text-[11px] px-2.5 py-0.5 rounded-full font-semibold">
-                    Primary Insured: Star Health Comprehensive Plan
+                    No insurance plan linked
                   </span>
                 </div>
               </div>
@@ -152,7 +152,7 @@ export const PatientProfilePage: React.FC = () => {
                 <input
                   type="text"
                   value={phone}
-                  onChange={e => setPhone(e.target.value)}
+                  readOnly
                   className="w-full bg-surface-container-low p-2 rounded-lg outline-none font-bold text-[13px]"
                   required
                 />
@@ -162,7 +162,7 @@ export const PatientProfilePage: React.FC = () => {
                 <input
                   type="email"
                   value={email}
-                  onChange={e => setEmail(e.target.value)}
+                  readOnly
                   className="w-full bg-surface-container-low p-2 rounded-lg outline-none text-[13px]"
                   required
                 />
@@ -283,29 +283,28 @@ export const PatientProfilePage: React.FC = () => {
 
           {/* RIGHT WORKSPACE (9 cols) */}
           <main className="lg:col-span-8 xl:col-span-9 space-y-6">
-            {/* Vitals & Health Summary */}
+            {/* Health Summary */}
             {activeSection === 'vitals' && (
               <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface text-[18px]">
-                      Health Vitals &amp; Clinical Summary
-                    </h2>
-                    <p className="text-[12px] text-on-surface-variant">
-                      Syncs with connected monitors, Metropolis lab reports, and manual logging.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => showToast('Vitals logged: BP 122/80, Sugar 104 mg/dL')}
-                    className="inline-flex items-center gap-1 bg-surface-container-low hover:bg-surface-container text-primary px-3 py-1.5 rounded-xl font-bold text-[12px] transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">add_circle</span>
-                    <span>Log New Reading</span>
-                  </button>
+                <div>
+                  <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface text-[18px]">Health Profile</h2>
+                  <p className="text-[12px] text-on-surface-variant">Clinical information saved to your account appears here.</p>
                 </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-outline-variant/30">
+                    <h3 className="text-[12px] text-on-surface-variant font-bold">Drug allergies</h3>
+                    {user.allergies.length ? <div className="mt-3 flex flex-wrap gap-2">{user.allergies.map((item) => <span key={item} className="bg-error-container text-error text-[11px] font-bold px-2 py-1 rounded">{item}</span>)}</div> : <p className="mt-3 text-[12px] text-on-surface-variant">No allergies recorded.</p>}
+                  </div>
+                  <div className="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-outline-variant/30">
+                    <h3 className="text-[12px] text-on-surface-variant font-bold">Chronic conditions</h3>
+                    {user.chronicConditions.length ? <div className="mt-3 flex flex-wrap gap-2">{user.chronicConditions.map((item) => <span key={item} className="bg-secondary-container text-primary text-[11px] font-bold px-2 py-1 rounded">{item}</span>)}</div> : <p className="mt-3 text-[12px] text-on-surface-variant">No conditions recorded.</p>}
+                  </div>
+                </div>
+              </div>
+            )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {/* Clinical measurements are intentionally rendered only when returned by a backend health-record API. */}
+            {false && (<div>
                   {/* BP */}
                   <div className="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-outline-variant/30 flex flex-col justify-between">
                     <div className="flex items-center justify-between">
@@ -382,47 +381,7 @@ export const PatientProfilePage: React.FC = () => {
                     </div>
                     <p className="text-[10px] text-on-surface-variant">Next review: Dec 05</p>
                   </div>
-                </div>
-
-                {/* Managed Family Members */}
-                <div className="space-y-3 pt-2">
-                  <h3 className="font-title-md font-bold text-on-surface text-[16px]">
-                    Managed Family Dependents
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {[
-                      { name: 'Rajesh Sharma', relation: 'Self', age: 42, blood: 'B+', badge: 'Active', desc: '3 Active Prescriptions' },
-                      { name: 'Sunita Sharma', relation: 'Wife', age: 39, blood: 'O+', badge: 'Dependent', desc: 'Thyroid Panel Due Nov 18' },
-                      { name: 'Devendra Sharma', relation: 'Father', age: 71, blood: 'Cardiac', badge: 'Priority Rx', desc: 'Cardiologist Review Dec 10' }
-                    ].map((member, i) => (
-                      <div
-                        key={i}
-                        className="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-outline-variant/30 flex flex-col justify-between"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="font-bold text-on-surface text-[14px]">{member.name}</span>
-                            <span className="bg-secondary-fixed text-primary text-[10px] font-bold px-2 py-0.5 rounded-full">
-                              {member.badge}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-on-surface-variant">{member.relation} • {member.age} Yrs • {member.blood}</p>
-                          <p className="text-[12px] text-on-surface font-semibold mt-2">{member.desc}</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => showToast(`Switched active profile to ${member.name}`)}
-                          className="mt-3 text-primary font-bold text-[11px] hover:underline flex items-center justify-between pt-2 border-t border-outline-variant/20"
-                        >
-                          <span>Switch Profile</span>
-                          <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
+                </div>)}
 
             {/* Prescriptions Vault */}
             {(activeSection === 'prescriptions' || activeSection === 'vitals') && (
@@ -480,8 +439,15 @@ export const PatientProfilePage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => {
-                            addToCart(products[0], 1);
-                            showToast('Medicines from prescription added to basket!');
+                            const matchedProducts = rx.medicinesDetected
+                              .map((medicine) => products.find((product) => product.name.toLowerCase().includes(medicine.toLowerCase()) || medicine.toLowerCase().includes(product.name.toLowerCase())))
+                              .filter((product): product is typeof products[number] => Boolean(product));
+                            if (!matchedProducts.length) {
+                              showToast('No matching in-stock product was found for this prescription.');
+                              return;
+                            }
+                            matchedProducts.forEach((product) => addToCart(product, 1));
+                            showToast(`${matchedProducts.length} prescription item${matchedProducts.length === 1 ? '' : 's'} added to basket.`);
                           }}
                           className="py-1.5 bg-primary text-on-primary hover:bg-primary-container rounded-lg text-[11px] font-bold shadow-sm"
                         >

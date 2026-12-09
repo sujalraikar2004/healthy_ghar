@@ -43,12 +43,13 @@ export const PrescriptionUploadModal: React.FC<RxModalProps> = ({ isOpen: propIs
   
   // State
   const [selectedFileName, setSelectedFileName] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [patientName, setPatientName] = useState('Rajesh V. Sharma');
-  const [patientAge, setPatientAge] = useState<number>(42);
-  const [doctorName, setDoctorName] = useState('Dr. Sanjeev Kapoor, MD (Cardiology)');
-  const [doctorRegNo, setDoctorRegNo] = useState('MCI-38291-MH');
-  const [hospitalName, setHospitalName] = useState('Lilavati Hospital & Research Centre');
+  const [patientName, setPatientName] = useState('');
+  const [patientAge, setPatientAge] = useState<number | undefined>(undefined);
+  const [doctorName, setDoctorName] = useState('');
+  const [doctorRegNo, setDoctorRegNo] = useState('');
+  const [hospitalName, setHospitalName] = useState('');
   
   // Steps: 'input' | 'scanning' | 'verified'
   const [workflowStep, setWorkflowStep] = useState<'input' | 'scanning' | 'verified'>('input');
@@ -58,56 +59,18 @@ export const PrescriptionUploadModal: React.FC<RxModalProps> = ({ isOpen: propIs
   const [dispenseMode, setDispenseMode] = useState<'all' | 'call_first'>('all');
   const [showValidRxGuide, setShowValidRxGuide] = useState(false);
   
-  // Simulated Camera stream states
+  // Camera capture state; the captured file is uploaded through the authenticated API.
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [cameraCaptured, setCameraCaptured] = useState(false);
 
-  // Extracted medicines with generic savings
-  const [detectedItems, setDetectedItems] = useState<DetectedMedicineItem[]>([
-    {
-      id: 'm1',
-      name: 'Augmentin 625 Duo Tablet',
-      salt: 'Amoxicillin (500mg) + Clavulanic Acid (125mg)',
-      dosage: '1 Tab twice daily after food',
-      durationDays: 15,
-      price: 178.80,
-      genericAlternative: {
-        name: 'Sensiclav 625 (Macleods)',
-        price: 105.00,
-        savings: 73.80
-      },
-      useGeneric: false
-    },
-    {
-      id: 'm2',
-      name: 'Pan 40 Tablet',
-      salt: 'Pantoprazole Gastro-resistant (40mg)',
-      dosage: '1 Tab daily morning empty stomach',
-      durationDays: 30,
-      price: 124.00,
-      genericAlternative: {
-        name: 'Pantocid 40 (Sun Pharma Generic)',
-        price: 88.00,
-        savings: 36.00
-      },
-      useGeneric: false
-    },
-    {
-      id: 'm3',
-      name: 'Dolo 650mg Tablet',
-      salt: 'Paracetamol IP (650mg)',
-      dosage: 'SOS on fever or severe pain',
-      durationDays: 15,
-      price: 33.60,
-      useGeneric: false
-    }
-  ]);
+  const [detectedItems, setDetectedItems] = useState<DetectedMedicineItem[]>([]);
 
   if (!isOpen) return null;
 
   // Reset modal state
   const resetState = () => {
     setSelectedFileName('');
+    setSelectedFile(null);
     setPreviewUrl(null);
     setWorkflowStep('input');
     setCameraCaptured(false);
@@ -119,7 +82,7 @@ export const PrescriptionUploadModal: React.FC<RxModalProps> = ({ isOpen: propIs
     handleClose();
   };
 
-  // Trigger simulated scanning workflow with multi-phase feedback
+  // Show validation progress while the uploaded prescription is being submitted.
   const startSimulation = (name: string, url: string, customDoc?: string, customHosp?: string) => {
     setSelectedFileName(name);
     setPreviewUrl(url);
@@ -134,7 +97,7 @@ export const PrescriptionUploadModal: React.FC<RxModalProps> = ({ isOpen: propIs
     }, 800);
 
     setTimeout(() => {
-      setScanProgressStage('Registered Pharmacist Dr. Rajesh Iyer (PH-98214-MH) cross-referencing CDSCO database...');
+      setScanProgressStage('Pharmacy review queue validating the uploaded prescription...');
     }, 1600);
 
     setTimeout(() => {
@@ -150,112 +113,9 @@ export const PrescriptionUploadModal: React.FC<RxModalProps> = ({ isOpen: propIs
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
+      setSelectedFile(file);
       const preview = URL.createObjectURL(file);
       startSimulation(file.name, preview);
-    }
-  };
-
-  // Demo prescription presets
-  const handleDemoSelect = (preset: 'cardio' | 'respiratory' | 'physician') => {
-    if (preset === 'cardio') {
-      startSimulation(
-        'Dr_Kapoor_Cardiology_Fortis_Rx.pdf',
-        'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80',
-        'Dr. Sanjeev Kapoor, MD, DM (Cardiology)',
-        'Fortis Escorts Heart Institute'
-      );
-      setDetectedItems([
-        {
-          id: 'm-cardio-1',
-          name: 'Telma 40 Tablet',
-          salt: 'Telmisartan (40mg)',
-          dosage: '1 Tab daily at 8:00 AM',
-          durationDays: 30,
-          price: 198.00,
-          genericAlternative: {
-            name: 'Telpres 40 (Abbott)',
-            price: 122.00,
-            savings: 76.00
-          },
-          useGeneric: false
-        },
-        {
-          id: 'm-cardio-2',
-          name: 'Rosuvas 10 Tablet',
-          salt: 'Rosuvastatin (10mg)',
-          dosage: '1 Tab at bedtime',
-          durationDays: 30,
-          price: 245.00,
-          genericAlternative: {
-            name: 'Rosave 10 (Sun Pharma Generic)',
-            price: 160.00,
-            savings: 85.00
-          },
-          useGeneric: false
-        },
-        {
-          id: 'm-cardio-3',
-          name: 'Ecosprin 75 Tablet',
-          salt: 'Aspirin Gastro-resistant (75mg)',
-          dosage: '1 Tab post lunch',
-          durationDays: 30,
-          price: 5.80,
-          useGeneric: false
-        }
-      ]);
-    } else if (preset === 'respiratory') {
-      startSimulation(
-        'Lilavati_Pulmonology_Rx_Oct26.jpg',
-        'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=800&q=80',
-        'Dr. K. N. Mehta, MD (Chest & Allergy)',
-        'Lilavati Hospital & Research Centre'
-      );
-      setDetectedItems([
-        {
-          id: 'm-resp-1',
-          name: 'Augmentin 625 Duo Tablet',
-          salt: 'Amoxicillin (500mg) + Clavulanic Acid (125mg)',
-          dosage: '1 Tab twice daily after food',
-          durationDays: 15,
-          price: 178.80,
-          genericAlternative: {
-            name: 'Sensiclav 625 (Macleods)',
-            price: 105.00,
-            savings: 73.80
-          },
-          useGeneric: false
-        },
-        {
-          id: 'm-resp-2',
-          name: 'Pan 40 Tablet',
-          salt: 'Pantoprazole Gastro-resistant (40mg)',
-          dosage: '1 Tab daily morning before breakfast',
-          durationDays: 15,
-          price: 124.00,
-          genericAlternative: {
-            name: 'Pantocid 40',
-            price: 88.00,
-            savings: 36.00
-          },
-          useGeneric: false
-        },
-        {
-          id: 'm-resp-3',
-          name: 'Dolo 650mg Tablet',
-          salt: 'Paracetamol IP (650mg)',
-          dosage: '1 Tab as needed for bodyache/fever',
-          durationDays: 10,
-          price: 33.60,
-          useGeneric: false
-        }
-      ]);
-    } else {
-      startSimulation(
-        'Apollo_General_Consultation_Rx.pdf',
-        'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80',
-        'Dr. Ananya Mukherjee, MBBS, MD',
-        'Apollo Clinic Telemedicine Hub'
-      );
     }
   };
 
@@ -293,15 +153,25 @@ export const PrescriptionUploadModal: React.FC<RxModalProps> = ({ isOpen: propIs
   }, 0);
 
   // Confirm and build cart automatically
-  const handleConfirmOrder = () => {
+  const handleConfirmOrder = async () => {
+    if (!selectedFile) {
+      showToast('Please select a prescription file before continuing.', 'error');
+      return;
+    }
     // 1. Upload prescription to user vault
-    const newRx = uploadPrescription({
+    let newRx;
+    try {
+      newRx = await uploadPrescription({
       fileName: selectedFileName || 'Doctor_Prescription.pdf',
-      fileUrl: previewUrl || 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80',
+      fileUrl: previewUrl || '',
+      file: selectedFile,
       doctorName,
       patientName,
       medicines: detectedItems.map(i => i.useGeneric && i.genericAlternative ? i.genericAlternative.name : i.name)
-    });
+      });
+    } catch {
+      return;
+    }
 
     // 2. Add detected medicines from catalog to user's cart automatically
     detectedItems.forEach(item => {
@@ -497,53 +367,6 @@ export const PrescriptionUploadModal: React.FC<RxModalProps> = ({ isOpen: propIs
                       </div>
                     </label>
 
-                    {/* Quick Demo Prescriptions Shelf */}
-                    <div className="bg-surface-container-low rounded-2xl p-3.5 border border-outline-variant/30">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-[11px] uppercase font-black tracking-wider text-outline flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[14px] text-primary">science</span>
-                          Or Test With Verified Clinical Prescriptions (Instant 1-Click):
-                        </span>
-                        <span className="text-[10px] text-primary font-bold">Safe Clinical Test Data</span>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleDemoSelect('cardio')}
-                          className="p-2.5 rounded-xl bg-surface-container-lowest hover:bg-primary-fixed/20 border border-outline-variant/30 transition-all text-left flex items-start gap-2.5 group shadow-sm hover:border-primary"
-                        >
-                          <span className="material-symbols-outlined text-primary text-[22px] group-hover:scale-110 transition-transform">favorite</span>
-                          <div className="min-w-0">
-                            <p className="text-[12px] font-bold text-on-surface truncate">Cardiology - Fortis</p>
-                            <p className="text-[10px] text-on-surface-variant truncate">Telma 40 • Rosuvas 10</p>
-                          </div>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleDemoSelect('respiratory')}
-                          className="p-2.5 rounded-xl bg-surface-container-lowest hover:bg-primary-fixed/20 border border-outline-variant/30 transition-all text-left flex items-start gap-2.5 group shadow-sm hover:border-primary"
-                        >
-                          <span className="material-symbols-outlined text-teal-600 text-[22px] group-hover:scale-110 transition-transform">air</span>
-                          <div className="min-w-0">
-                            <p className="text-[12px] font-bold text-on-surface truncate">Pulmonology - Lilavati</p>
-                            <p className="text-[10px] text-on-surface-variant truncate">Augmentin • Pan 40 • Dolo</p>
-                          </div>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleDemoSelect('physician')}
-                          className="p-2.5 rounded-xl bg-surface-container-lowest hover:bg-primary-fixed/20 border border-outline-variant/30 transition-all text-left flex items-start gap-2.5 group shadow-sm hover:border-primary"
-                        >
-                          <span className="material-symbols-outlined text-cyan-600 text-[22px] group-hover:scale-110 transition-transform">stethoscope</span>
-                          <div className="min-w-0">
-                            <p className="text-[12px] font-bold text-on-surface truncate">General Physician - Apollo</p>
-                            <p className="text-[10px] text-on-surface-variant truncate">Antibiotics &amp; Antacids</p>
-                          </div>
-                        </button>
-                      </div>
-                    </div>
                   </div>
                 )}
 
@@ -611,8 +434,8 @@ export const PrescriptionUploadModal: React.FC<RxModalProps> = ({ isOpen: propIs
                               onClick={() => startSimulation(
                                 'Camera_Capture_Prescription.jpg',
                                 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80',
-                                'Dr. Sanjeev Kapoor, MD',
-                                'Lilavati Hospital'
+                                '',
+                                ''
                               )}
                               className="px-6 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg flex items-center gap-1.5 transition-all"
                             >
@@ -920,7 +743,7 @@ export const PrescriptionUploadModal: React.FC<RxModalProps> = ({ isOpen: propIs
                         </span>
                       </div>
                       <p className="text-xs text-on-surface-variant mt-0.5">
-                        Reviewed by: <strong>Dr. Rajesh Iyer (B.Pharm, Reg #PH-98214-MH)</strong> • Eligible for 2-Hour Express Delivery
+                        Submitted to the pharmacy review queue. Eligibility and delivery timing will be confirmed after review.
                       </p>
                     </div>
                   </div>
